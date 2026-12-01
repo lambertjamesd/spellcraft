@@ -28,8 +28,8 @@ global talk_count: i16;
 
 global has_entered_fire_trials: bool;
 
-global fire_trials_bossdoor_kiln_0: bool = true;
-global fire_trials_bossdoor_kiln_1: bool = true;
+global fire_trials_bossdoor_bosskey_0: bool;
+global fire_trials_bossdoor_bosskey_1: bool;
 global fire_trials_bossdoor_unlocked: bool;
 global fire_trials_bossdoor_open: bool;
 global fire_trials_boss_dead: bool;

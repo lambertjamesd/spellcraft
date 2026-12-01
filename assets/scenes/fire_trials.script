@@ -70,10 +70,41 @@ func room_water_blocker()
     
 end
 
-global fire_trials_bossdoor_kiln_0: bool;
-global fire_trials_bossdoor_kiln_1: bool;
+scene fire_trials_bossdoor_kiln_0: bool;
+scene fire_trials_bossdoor_kiln_1: bool;
+global fire_trials_bossdoor_bosskey_0: bool;
+global fire_trials_bossdoor_bosskey_1: bool;
 global fire_trials_bossdoor_unlocked: bool;
 global fire_trials_bossdoor_open: bool;
+
+scene behind_kiln_0: entity_id;
+scene behind_kiln_1: entity_id;
+
+func room_bossdoor()
+    if fire_trials_bossdoor_bosskey_0 and not fire_trials_bossdoor_kiln_0 then
+        fire_trials_bossdoor_kiln_0 = true;
+    elif fire_trials_bossdoor_kiln_0 and not fire_trials_bossdoor_bosskey_0 then
+        fire_trials_bossdoor_bosskey_0 = true;
+        npc_wait ENTITY_ID_PLAYER;
+        if fire_trials_bossdoor_bosskey_1 then
+            hold_item "rom:/meshes/objects/pickups/ftrials_boss_gem_0.tmesh", "You got the other half of the big gem key";
+        else
+            hold_item "rom:/meshes/objects/pickups/ftrials_boss_gem_0.tmesh", "You got half of the big gem key";
+        end
+    end
+    
+    if fire_trials_bossdoor_bosskey_1 and not fire_trials_bossdoor_kiln_1 then
+        fire_trials_bossdoor_kiln_1 = true;
+    elif fire_trials_bossdoor_kiln_1 and not fire_trials_bossdoor_bosskey_1 then
+        fire_trials_bossdoor_bosskey_1 = true;
+        npc_wait ENTITY_ID_PLAYER;
+        if fire_trials_bossdoor_bosskey_0 then
+            hold_item "rom:/meshes/objects/pickups/ftrials_boss_gem_1.tmesh", "You got the other half of the big gem key";
+        else
+            hold_item "rom:/meshes/objects/pickups/ftrials_boss_gem_1.tmesh", "You got half of the big gem key";
+        end
+    end
+end
 
 global fire_trials_boss_dead: bool;
 scene bossfight_jelly_king: entity_id;

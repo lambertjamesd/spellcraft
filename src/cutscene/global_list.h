@@ -27,13 +27,13 @@
 #define VAR_TYP_fire_trials_boss_dead DATA_TYPE_BOOL
 #define VAR_LOC_fire_trials_boss_dead (global_location_t){.data_type = DATA_TYPE_BOOL, .word_offset = 5}
 
-#define VAR_POS_fire_trials_bossdoor_kiln_0 6
-#define VAR_TYP_fire_trials_bossdoor_kiln_0 DATA_TYPE_BOOL
-#define VAR_LOC_fire_trials_bossdoor_kiln_0 (global_location_t){.data_type = DATA_TYPE_BOOL, .word_offset = 6}
+#define VAR_POS_fire_trials_bossdoor_bosskey_0 6
+#define VAR_TYP_fire_trials_bossdoor_bosskey_0 DATA_TYPE_BOOL
+#define VAR_LOC_fire_trials_bossdoor_bosskey_0 (global_location_t){.data_type = DATA_TYPE_BOOL, .word_offset = 6}
 
-#define VAR_POS_fire_trials_bossdoor_kiln_1 7
-#define VAR_TYP_fire_trials_bossdoor_kiln_1 DATA_TYPE_BOOL
-#define VAR_LOC_fire_trials_bossdoor_kiln_1 (global_location_t){.data_type = DATA_TYPE_BOOL, .word_offset = 7}
+#define VAR_POS_fire_trials_bossdoor_bosskey_1 7
+#define VAR_TYP_fire_trials_bossdoor_bosskey_1 DATA_TYPE_BOOL
+#define VAR_LOC_fire_trials_bossdoor_bosskey_1 (global_location_t){.data_type = DATA_TYPE_BOOL, .word_offset = 7}
 
 #define VAR_POS_fire_trials_bossdoor_open 8
 #define VAR_TYP_fire_trials_bossdoor_open DATA_TYPE_BOOL

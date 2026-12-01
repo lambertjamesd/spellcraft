@@ -229,12 +229,11 @@ void cutscene_cam_behind_player_init(cutscene_runner_context_t* context, int arg
 }
 
 // cam_animate
-void cutscene_cam_anim_init(cutscene_runner_context_t* context, int arg_count) {
-    READ_ARGS(context, 3, arg_count, args);
 
+void cutscene_cam_anim_play(const char* name, entity_id relative, int blend_frames) {
     transform_sa_t relative_to;
 
-    dynamic_object_t* obj = collision_scene_find_object(args[1]);
+    dynamic_object_t* obj = collision_scene_find_object(relative);
 
     if (obj) {
         relative_to.position = *obj->position;
@@ -252,18 +251,23 @@ void cutscene_cam_anim_init(cutscene_runner_context_t* context, int arg_count) {
 
     camera_animation_t* animation = NULL;
 
-    animation = camera_animation_lookup(camera_animation_get(args[1]), (char*)args[0]);
+    animation = camera_animation_lookup(camera_animation_get(relative), name);
 
     if (!animation) {
-        animation = camera_animation_lookup(&current_scene->camera_animations, (char*)args[0]);
+        animation = camera_animation_lookup(&current_scene->camera_animations, name);
     }
 
     camera_play_animation(
         cutscene_get_camera_controller(), 
         animation,
         obj ? &relative_to : NULL,
-        args[2]
+        blend_frames
     );
+}
+
+void cutscene_cam_anim_init(cutscene_runner_context_t* context, int arg_count) {
+    READ_ARGS(context, 3, arg_count, args);
+    cutscene_cam_anim_play((char*)args[0], args[1], args[2]);
 }
 
 // cam_move_to
@@ -702,6 +706,93 @@ bool cutscene_camera_signal_wait_step(cutscene_runner_context_t* context) {
     return true;
 }
 
+// hold_item
+
+enum cutscene_hold_item_state {
+    CUTSCENE_HOLD_ITEM_FLOAT_ITEM,
+    CUTSCENE_HOLD_ITEM_WAIT_CAMERA,
+    CUTSCENE_HOLD_ITEM_WAIT_MESSAGE,
+};
+
+typedef enum cutscene_hold_item_state cutscene_hold_item_state_t;
+
+struct custcene_hold_item_data {
+    transform_sa_t transform;
+    cutscene_hold_item_state_t state;
+    renderable_t renderable;
+    char* message;
+    float timer;
+};
+
+typedef struct custcene_hold_item_data custcene_hold_item_data_t;
+
+#define GET_ITEM_DELAY      1.0f
+
+void item_get_float_above_hand(void* data);
+
+void custcene_hold_item_data_release(custcene_hold_item_data_t* data) {
+    render_scene_remove(&data->renderable);
+    renderable_destroy(&data->renderable);
+}
+
+void cutscene_hold_item_init(cutscene_runner_context_t* context, int arg_count) {
+    READ_ARGS(context, 2, arg_count, args);
+
+    custcene_hold_item_data_t* data = malloc(sizeof(custcene_hold_item_data_t));
+    
+    transformSaInitIdentity(&data->transform);
+    renderable_single_axis_init(&data->renderable, &data->transform, (char*)args[0]);
+    render_scene_add_renderable(&data->renderable, 0.0f);
+
+    data->state = CUTSCENE_HOLD_ITEM_FLOAT_ITEM;
+    data->message = (char*)args[1];
+    data->timer = 0.0f;
+
+    cutscene_actor_run_animation(&player_get()->cutscene_actor, "item_get", false);
+    cutscene_cam_anim_play("item_get", ENTITY_ID_PLAYER, 15);
+    update_pause_layers(UPDATE_LAYER_WORLD);
+    
+    evaluation_context_push(&context->eval, (int)data);
+}
+
+bool cutscene_hold_item_step(cutscene_runner_context_t* context) {
+    custcene_hold_item_data_t* data = (custcene_hold_item_data_t*)evaluation_context_pop(&context->eval);
+
+    switch (data->state) {
+        case CUTSCENE_HOLD_ITEM_FLOAT_ITEM:
+            data->timer += fixed_time_step;
+            if (data->timer >= GET_ITEM_DELAY) {
+                item_get_float_above_hand(&data->renderable);
+                data->state = CUTSCENE_HOLD_ITEM_WAIT_CAMERA;
+            }
+            break;
+        case CUTSCENE_HOLD_ITEM_WAIT_CAMERA:
+            if (!camera_is_animating(cutscene_get_camera_controller())) {
+                data->state = CUTSCENE_HOLD_ITEM_WAIT_MESSAGE;
+                cutscene_actor_run_animation(&player_get()->cutscene_actor, "item_get_loop", true);
+                dialog_box_show(data->message, NULL, NULL, NULL);
+            }
+            break;
+        case CUTSCENE_HOLD_ITEM_WAIT_MESSAGE:
+            if (!dialog_box_is_active()) {
+                cutscene_actor_run_animation(&player_get()->cutscene_actor, "item_get_store", false);
+                camera_return(cutscene_get_camera_controller());
+                custcene_hold_item_data_release(data);
+                update_unpause_layers(UPDATE_LAYER_WORLD);
+                return true;
+            }
+            break;
+    }
+
+    evaluation_context_push(&context->eval, (int)data);
+    return false;
+}
+
+void cutscene_hold_item_cancel(cutscene_runner_context_t* context) {
+    custcene_hold_item_data_t* data = (custcene_hold_item_data_t*)evaluation_context_pop(&context->eval);
+    custcene_hold_item_data_release(data);
+}
+
 static cutscene_step_fn_t function_steps[] = {
     [CUTSCENE_FN_SAY] = {.init = cutscene_say_ask_init, .step = cutscene_say_step, .cancel = cutscene_say_ask_cancel}, // func say(message: str)
     [CUTSCENE_FN_ASK] = {.init = cutscene_say_ask_init, .step = cutscene_ask_step, .cancel = cutscene_say_ask_cancel}, // func ask(message: str): bool
@@ -749,6 +840,7 @@ static cutscene_step_fn_t function_steps[] = {
     {.init = cutscene_camera_focus_init }, // func camera_focus(target: entity_id)
     {.init = cutscene_camera_signal_set_init }, // func camera_signal_set(signal: str)
     {.init = cutscene_camera_signal_wait_init, .step = cutscene_camera_signal_wait_step }, // func camera_signal_wait(signal: str)
+    {.init = cutscene_hold_item_init, .step = cutscene_hold_item_step, .cancel = cutscene_hold_item_cancel }, // func hold_item(mesh: str, message: str)
 };
 
 cutscene_step_fn_t* cutscene_step_lookup_fn(int type) {

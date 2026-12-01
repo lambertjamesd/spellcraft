@@ -2,12 +2,15 @@
 
 #include "../cutscene/cutscene_runner.h"
 #include "../player/player.h"
+#include "../render/defs.h"
 
 static vector3_t relative_player_pos = {
     0.393962f,
     1.16192f,
     0.481766f,
 };
+
+#define ITEM_HEIGHT     0.4f
 
 void item_get_float_above_hand(void* data) {
     renderable_t* renderable = (renderable_t*)data;
@@ -16,6 +19,14 @@ void item_get_float_above_hand(void* data) {
 
     transform_sa_t* transform = renderable->transform.transform;
     transformSaTransformPoint(&player_get()->cutscene_actor.transform, &relative_player_pos, &transform->position);
+
+    vector3s16_t min;
+    vector3s16_t max;
+    tmesh_compute_bounding_box(renderable->mesh_render.mesh, &min, &max);
+
+    float height = (max.y - min.y) * (1.0f / MODEL_SCALE);
+    transform->scale = ITEM_HEIGHT / height;
+    transform->position.y -= min.y * (1.0f / MODEL_SCALE);
 }
 
 void item_get_cutscene_run(cutscene_builder_t* builder, const char* message, renderable_t* renderable, item_get_finish on_finish, void* data) {   
