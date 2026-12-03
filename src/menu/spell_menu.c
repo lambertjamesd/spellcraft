@@ -382,7 +382,7 @@ void spell_menu_show_rune_upgrade(struct spell_menu* spell_menu, enum inventory_
 
 static global_location_t rune_count_variables[] = {
     VAR_LOC_fire_rune_level,
-    VAR_LOC_ice_rune_level,
+    VAR_LOC_water_rune_level,
     VAR_LOC_earth_rune_level,
     VAR_LOC_air_rune_level,
 };

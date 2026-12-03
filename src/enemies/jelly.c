@@ -14,6 +14,7 @@
 #include "../entity/entity_spawner.h"
 #include "../audio/audio.h"
 #include "../physics/launch_at.h"
+#include "../entity/shock_cylinder.h"
 #include "vision.h"
 
 #define MAX_HEALTH      400.0f
@@ -24,6 +25,8 @@
 #define MIN_RADIUS      0.2f
 
 #define FREEZE_TIME     1.0f
+
+#define EXPLODE_TIME    1.5f
 
 #define JUMP_INTERVAL   1.0f
 #define JUMP_IMPULSE         4.0f
@@ -127,10 +130,26 @@ void jelly_update_spring(struct jelly* jelly, struct Vector3* jump_dir) {
     vector3AddScaled(&jelly->shear_spring, &jelly->shear_velocity, fixed_time_step, &jelly->shear_spring);
 }
 
+void jelly_electric_explosion(jelly_t* jelly) {
+    shock_cylinder_new(
+        &jelly->transform.position, 
+        jelly->health.current_health * (1.0f / STARTING_HEALTH) * 2.0f, 
+        COLLISION_LAYER_DAMAGE_PLAYER | COLLISION_LAYER_DAMAGE_ENEMY,
+        jelly->collider.collision_group
+    );
+    health_damage_all(&jelly->health);
+    jelly->needs_new_radius = true;
+    jelly->is_electified = false;
+}
+
 void jelly_update_handle_damage(struct jelly* jelly, bool is_grounded) {
     if (jelly->is_attacking) {
         if (health_apply_contact_damage(jelly->collider.active_contacts, &damage_source, NULL)) {
             jelly->is_attacking = 0;
+
+            if (jelly->is_electified) {
+                jelly_electric_explosion(jelly);
+            }
         }
     }
 
@@ -166,7 +185,7 @@ void jelly_update_target(struct jelly* jelly, struct Vector3* jump_target, bool 
         *jump_target = gZeroVec;
         return;
     }
-
+    
     struct Vector2 target_rotation;
     vector2LookDir(&target_rotation, &offset);
     vector2RotateTowards(&jelly->transform.rotation, 
@@ -175,7 +194,7 @@ void jelly_update_target(struct jelly* jelly, struct Vector3* jump_target, bool 
             &jelly->transform.rotation
     );
     if (jelly->jump_timer <= 0.0f &&
-         vector2Dot(&jelly->transform.rotation, &target_rotation) < 0.9f) {
+        vector2Dot(&jelly->transform.rotation, &target_rotation) < 0.9f) {
         *jump_target = gZeroVec;
         return;
     }
@@ -238,7 +257,17 @@ float jelly_on_hit(void* data, struct damage_info* damage) {
         return jelly->health.current_health;
     }
 
-    if (damage->type & (DAMAGE_TYPE_FIRE | DAMAGE_TYPE_LIGHTING)) {
+    if (damage->type & DAMAGE_TYPE_LIGHTING) {
+        jelly->jump_timer = 0.0f;
+        jelly->is_electified = true;
+        if (jelly->collider.is_sleeping) {
+            jelly->was_grounded = true;
+            dynamic_object_wake(&jelly->collider);
+        }
+        return 0.0f;
+    }
+
+    if (damage->type & DAMAGE_TYPE_FIRE) {
         return damage->amount;
     }
 
@@ -261,6 +290,12 @@ void jelly_render(void* data, struct render_batch* batch) {
         struct Vector3 shear_direction;
 
         vector3Sub(&jelly->shear_spring, &jelly->transform.position, &shear_direction);
+
+        if (jelly->is_electified) {
+            shear_direction.x += randomInRangef(-0.1f, 0.1f);
+            shear_direction.y += randomInRangef(-0.1f, 0.1f);
+            shear_direction.z += randomInRangef(-0.1f, 0.1f);
+        }
 
         if (shear_direction.y < 0.1f) {
             shear_direction.y = 0.1f;
@@ -302,6 +337,15 @@ void jelly_update(void* data) {
         dynamic_object_set_scale(&jelly->collider, jelly->transform.scale);
     }
 
+    if (jelly->is_electified) {
+        jelly->freeze_timer += scaled_time_step;
+
+        if (jelly->freeze_timer > EXPLODE_TIME && jelly->jump_timer == 0.0f && (jelly->was_grounded || jelly->collider.is_sleeping)) {
+            jelly_electric_explosion(jelly);
+            return;
+        }
+    }
+
     if (!jelly->is_frozen) {
         struct Vector3 jump_target;
         bool is_grounded = dynamic_object_is_grounded(&jelly->collider);
@@ -311,11 +355,16 @@ void jelly_update(void* data) {
 
         if (jelly->collider.under_water) {
             health_damage_all(&jelly->health);
-            jelly->needs_new_radius = 1;
+            jelly->needs_new_radius = true;
         }
 
         if (is_grounded && !jelly->was_grounded) {
             audio_play_3d(jump_sound, 0.5f, &jelly->transform.position, &gZeroVec, randomInRangef(0.4f, 0.6f), 0);
+
+            if (jelly->is_electified) {
+                jelly_electric_explosion(jelly);
+                return;
+            }
         }
 
         jelly->was_grounded = is_grounded;
@@ -325,8 +374,8 @@ void jelly_update(void* data) {
         entity_despawn(jelly->health.entity_id);
     }
 
-    if (jelly->collider.collision_group && jelly->collider.velocity.y < 0.0f) {
-        jelly->collider.collision_group = 0;
+    if (jelly->collider.collision_group != jelly->collider.entity_id && jelly->collider.velocity.y < 0.0f) {
+        jelly->collider.collision_group = jelly->collider.entity_id;
     }
 }
 
@@ -343,6 +392,7 @@ void jelly_init(struct jelly* jelly, struct jelly_definition* definition, entity
     jelly->is_jumping = 0;
     jelly->is_attacking = 0;
     jelly->was_grounded = 0;
+    jelly->is_electified = 0;
 
     jelly->freeze_timer = 0.0f;
     vector3Add(&definition->position, &gUp, &jelly->shear_spring);
@@ -358,6 +408,7 @@ void jelly_init(struct jelly* jelly, struct jelly_definition* definition, entity
     );
 
     jelly->collider.scale = jelly_recalc_radius(jelly);
+    jelly->collider.collision_group = id;
     jelly->target_radius = jelly->collider.scale;
     jelly->transform.scale = jelly->collider.scale;
     jelly->jump_timer = 0.0f;
@@ -416,7 +467,7 @@ void jelly_launch_attack(struct jelly* jelly, struct Vector3* velocity, entity_i
 }
 
 void jelly_reset_collision_group(struct jelly* jelly) {
-    jelly->collider.collision_group = 0;
+    jelly->collider.collision_group = jelly->collider.entity_id;
 }
 
 entity_id jelly_launch_at(vector3_t* from, vector3_t* offset, entity_id to_target, uint16_t collision_group) {

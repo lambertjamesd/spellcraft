@@ -171,21 +171,21 @@
 #define VAR_TYP_fire_trials_key_count DATA_TYPE_S8
 #define VAR_LOC_fire_trials_key_count (global_location_t){.data_type = DATA_TYPE_S8, .word_offset = 8}
 
-#define VAR_POS_ice_rune_level 9
-#define VAR_TYP_ice_rune_level DATA_TYPE_S8
-#define VAR_LOC_ice_rune_level (global_location_t){.data_type = DATA_TYPE_S8, .word_offset = 9}
-
-#define VAR_POS_life_rune_level 10
+#define VAR_POS_life_rune_level 9
 #define VAR_TYP_life_rune_level DATA_TYPE_S8
-#define VAR_LOC_life_rune_level (global_location_t){.data_type = DATA_TYPE_S8, .word_offset = 10}
+#define VAR_LOC_life_rune_level (global_location_t){.data_type = DATA_TYPE_S8, .word_offset = 9}
 
 #define VAR_POS_player_name 1
 #define VAR_TYP_player_name DATA_TYPE_ADDRESS
 #define VAR_LOC_player_name (global_location_t){.data_type = DATA_TYPE_ADDRESS, .word_offset = 1}
 
-#define VAR_POS_recast_rune_level 19
+#define VAR_POS_recast_rune_level 18
 #define VAR_TYP_recast_rune_level DATA_TYPE_S8
-#define VAR_LOC_recast_rune_level (global_location_t){.data_type = DATA_TYPE_S8, .word_offset = 19}
+#define VAR_LOC_recast_rune_level (global_location_t){.data_type = DATA_TYPE_S8, .word_offset = 18}
+
+#define VAR_POS_water_rune_level 19
+#define VAR_TYP_water_rune_level DATA_TYPE_S8
+#define VAR_LOC_water_rune_level (global_location_t){.data_type = DATA_TYPE_S8, .word_offset = 19}
 
 #define VAR_POS_talk_count 10
 #define VAR_TYP_talk_count DATA_TYPE_S16

@@ -8,7 +8,7 @@ global fire_rune_has_level_1: bool;
 global fire_rune_has_level_2: bool;
 global fire_rune_has_level_3: bool;
 
-global ice_rune_level: i8 = 0;
+global water_rune_level: i8 = 1;
 global earth_rune_level: i8 = 0;
 global air_rune_level: i8 = 1;
 global life_rune_level: i8 = 0;

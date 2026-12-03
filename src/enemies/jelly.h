@@ -33,9 +33,12 @@ struct jelly {
     uint16_t is_jumping: 1; 
     uint16_t is_attacking: 1;
     uint16_t was_grounded: 1;
+    uint16_t is_electified: 1;
 
     struct drop_shadow drop_shadow;
 };
+
+typedef struct jelly jelly_t;
 
 void jelly_init(struct jelly* jelly, struct jelly_definition* definition, entity_id id);
 void jelly_destroy(struct jelly* jelly);
