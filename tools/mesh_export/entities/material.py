@@ -5,6 +5,7 @@ import struct
 import re
 import json
 from enum import Enum
+import struct
 
 class ImageJsonProps():
     def __init__(self):
@@ -798,6 +799,42 @@ class Microcode(Enum):
     T3D = 0
     MENU = 1
 
+class YUV():
+    def __init__(self):
+        self.k0: float = 0
+        self.k1: float = 0
+        self.k2: float = 0
+        self.k3: float = 0
+        self.k4: float = 0
+        self.k5: float = 0
+        
+    def __eq__(self, value: object) -> bool:
+        return isinstance(value, YUV) and \
+            self.k0 == value.k0 and \
+            self.k1 == value.k1 and \
+            self.k2 == value.k2 and \
+            self.k3 == value.k3 and \
+            self.k4 == value.k4 and \
+            self.k5 == value.k5
+
+    def copy(self):
+        result = YUV()
+
+        result.k0 = self.k0
+        result.k1 = self.k1
+        result.k2 = self.k2
+        result.k3 = self.k3
+        result.k4 = self.k4
+        result.k5 = self.k5
+
+        return result
+    
+    def __str__(self) -> str:
+        return f"{self.k0} {self.k1} {self.k2} {self.k3} {self.k4} {self.k5}"
+
+    def pack(self) -> bytes:
+        return struct.pack(">hhhhhh", int(self.k0 * 255), int(self.k1 * 255), int(self.k2 * 255), int(self.k3 * 255), int(self.k4 * 255), int(self.k5 * 255))
+
 class Material():
     def __init__(self, name: str = "Unknown"):
         self.microcode: Microcode = Microcode.T3D
@@ -817,6 +854,7 @@ class Material():
         self.light_count: int | None = None
         self.priority: int | None = None
         self.flags: set[Flags] | None = None
+        self.yuv: YUV | None = None
 
     def copy(self):
         result = Material(self.name)
@@ -835,6 +873,7 @@ class Material():
         result.light_count = self.light_count
         result.priority = self.priority
         result.flags = set(self.flags) if self.flags else None
+        result.yuv = self.yuv.copy() if self.yuv else None
         return result
     
     def determine_flags(self):
@@ -942,7 +981,7 @@ class Material():
     def is_empty(self):
         return self.combine_mode == None and self.other_modes == None and self.env_color == None and self.prim_color == None and \
             self.blend_color == None and self.lighting == None and self.tex0 == None and self.tex1 == None and self.culling == None and \
-            self.vtx_effect == None and self.fog == None and self.flags == None and self.priority == None
+            self.vtx_effect == None and self.fog == None and self.flags == None and self.priority == None and self.yuv == None
 
     def __str__(self):
         return f"""Material {self.name}: ({self.priority}) 
@@ -959,6 +998,7 @@ class Material():
     fog = {self.fog}
     vtx_effect = {self.vtx_effect}
     flags = {self.flags}
+    yuv = {self.yuv}
 """
 
 def _check_is_enum(value, key_path, enum_list):

@@ -18,6 +18,7 @@ COMMAND_FOG = 9
 COMMAND_FOG_COLOR = 10
 COMMAND_FOG_RANGE = 11
 COMMAND_LIGHT_COUNT = 12
+COMMAND_YUV = 13
 
 ZMODE = {
     "OPAQUE": 0 << 10,
@@ -406,5 +407,9 @@ def serialize_material_file(output, mat: material.Material, current_state: mater
     if mat.light_count != None:
         output.write(COMMAND_LIGHT_COUNT.to_bytes(1, 'big'))
         output.write(mat.light_count.to_bytes(1, 'big'))
+
+    if mat.yuv != None:
+        output.write(COMMAND_YUV.to_bytes(1, 'big'))
+        output.write(mat.yuv.pack())
 
     output.write(COMMAND_EOF.to_bytes(1, 'big'))

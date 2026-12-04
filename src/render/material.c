@@ -79,6 +79,7 @@ void material_destroy(struct material* material) {
 #define COMMAND_FOG_COLOR   0x0A
 #define COMMAND_FOG_RANGE   0x0B
 #define COMMAND_LIGHT_COUNT 0x0C
+#define COMMAND_YUV         0x0D
 
 #define BIGGEST_MIN_VALUE   (int)(0x3FFF / WORLD_SCALE)
 
@@ -370,6 +371,14 @@ void material_load(struct material* into, FILE* material_file) {
                     }
 
                     t3d_light_set_count(light_count);
+                }
+                break;
+            case COMMAND_YUV:
+                {
+                    uint16_t k[6];
+                    fread(k, sizeof(uint16_t), 6, material_file);
+                    debugf("k5 = %d\n", k[5]);
+                    rdpq_set_yuv_parms(k[0], k[1], k[2], k[3], k[4], k[5]);
                 }
                 break;
         }

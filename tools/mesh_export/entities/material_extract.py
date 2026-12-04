@@ -433,6 +433,18 @@ def _determine_tex_from_f3d(tex, uv_scroll, base_path: str, tex_scroll, flipbook
 
     return result
 
+def _determine_yuv(f3d_mat) -> material.YUV:
+    result = material.YUV()
+
+    result.k0 = f3d_mat.k0
+    result.k1 = f3d_mat.k1
+    result.k2 = f3d_mat.k2
+    result.k3 = f3d_mat.k3
+    result.k4 = f3d_mat.k4
+    result.k5 = f3d_mat.k5
+
+    return result
+
 _CYCLE_1_PRESETS = {
     0: blend_modes.RM_ZB_OPA_SURF,
     'G_RM_ZB_OPA_SURF': blend_modes.RM_ZB_OPA_SURF,
@@ -629,7 +641,6 @@ def determine_material_blend_f3d(rdp_settings) -> material.OtherModes:
         result.tex_lod_en = _lookup_mix_bool('G_TL_LOD', _get_safe(rdp_settings, 'g_mdsft_textlod'))
         result.key_en = _lookup_mix_bool('G_CK_KEY', _get_safe(rdp_settings, 'g_mdsft_combkey'))
         return result
-        
 
 def determine_material_from_f3d(mat: bpy.types.Material) -> material.Material:
     f3d_mat = _get_safe(mat, 'f3d_mat')
@@ -706,6 +717,9 @@ def determine_material_from_f3d(mat: bpy.types.Material) -> material.Material:
 
     if microcode == 'menu':
         result.microcode = material.Microcode.MENU
+
+    if f3d_mat.set_k0_5:
+        result.yuv = _determine_yuv(f3d_mat)
 
     result.determine_flags()
 
