@@ -10,6 +10,7 @@
 #include "../collision/shapes/cylinder.h"
 #include "../entity/entity_spawner.h"
 #include "../math/mathf.h"
+#include "../player/player.h"
 
 #define VISION_DISTANCE 12.0f
 
@@ -20,6 +21,8 @@
 #define MAX_FACE_PLAYER_ROTATE_PER_SECOND       120.0f
 #define SPEED                   10.0f
 #define ACCEL                   5.0f
+
+#define MINION_SPAWN_RADIUS     1.5f
 
 #define MINION_DELAY_TIMER      10
 
@@ -196,6 +199,12 @@ void jelly_king_start_face_player(struct jelly_king* jelly_king) {
     jelly_king_set_rotation_speed(jelly_king, MAX_FACE_PLAYER_ROTATE_PER_SECOND);
 }
 
+void jelly_king_spawn_minions(struct jelly_king* jelly_king) {
+    jelly_king->state = JELLY_KING_SPAWN_MINIONS;
+    jelly_king->state_data.spawn_minions.did_spawn = false;
+    animator_run_clip(&jelly_king->cutscene_actor.animator, jelly_king->animations.spawn_minions, 0.0f, false);
+}
+
 bool jelly_move_towards_target(struct jelly_king* jelly_king, struct contact* nearest_target) {
     if (jelly_king_rotate_to_target(jelly_king, nearest_target, 0.5f)) {
         struct Vector3 targetVel;
@@ -245,7 +254,7 @@ void jelly_king_idle(struct jelly_king* jelly_king) {
                 jelly_king_start_dash(jelly_king);
             }
         } else if (distanceSq > MIN_SHOOT_ATTACK * MIN_SHOOT_ATTACK && jelly_king_can_fire_minion(jelly_king)) {
-            jelly_king_fire_minions(jelly_king, 3);
+            jelly_king_spawn_minions(jelly_king);
         }
     }
 }
@@ -329,7 +338,7 @@ void jelly_king_apply_target_offset(struct jelly_king* jelly_king, vector3_t* of
     }
 }
 
-void jelly_king_fire_jelly(struct jelly_king* jelly_king) {
+int jelly_king_next_minion(struct jelly_king* jelly_king) {
     int jelly_index = -1;
 
     for (int i = 0; i < MAX_JELLY_MINIONS; i += 1) {
@@ -344,6 +353,12 @@ void jelly_king_fire_jelly(struct jelly_king* jelly_king) {
 
         break;
     }
+
+    return jelly_index;
+}
+
+void jelly_king_fire_jelly(struct jelly_king* jelly_king) {
+    int jelly_index = jelly_king_next_minion(jelly_king);
 
     if (jelly_index == -1) {
         return;
@@ -360,6 +375,9 @@ void jelly_king_fire_jelly(struct jelly_king* jelly_king) {
         vector2ToLookDir(cutscene_actor_get_rot(&jelly_king->cutscene_actor), &offset);
         vector3Scale(&offset, &offset, DEFAULT_LAUNCH_SPEED);
     }
+
+    vector3_t target;
+    vector3Add(cutscene_actor_get_pos(&jelly_king->cutscene_actor), &offset, &target);
 
     jelly_king->minion[jelly_index] = jelly_launch_at(
         cutscene_actor_get_pos(&jelly_king->cutscene_actor),
@@ -447,7 +465,7 @@ void jelly_king_dash_turnaround(struct jelly_king* jelly_king) {
         if (mathfRandomFloat() > DASH_COMBO_PROBABILITY) {
             jelly_king_start_idle(jelly_king);
         } else {
-            jelly_king_fire_minions(jelly_king, 3);
+            jelly_king_spawn_minions(jelly_king);
         }
         return;
     }
@@ -459,6 +477,46 @@ void jelly_king_face_player(struct jelly_king* jelly_king) {
     if (!nearest_target || jelly_king_rotate_to_target(jelly_king, nearest_target, 0.95f)) {
         jelly_king_start_idle(jelly_king);
         return;
+    }
+}
+
+void jelly_king_spawn_minions_update(struct jelly_king* jelly_king) {
+    if (!cutscene_actor_is_animating(&jelly_king->cutscene_actor)) {
+        jelly_king->state_data.idle.attack_timer = ATTACK_DELAY_FRAMES;
+        jelly_king_start_face_player(jelly_king);
+        return;
+    }
+
+    if (!jelly_king->state_data.spawn_minions.did_spawn && jelly_king->cutscene_actor.animator.events.attack) {
+        jelly_king->state_data.spawn_minions.did_spawn = true;
+
+        vector3_t* target;
+        struct contact* nearest_target = jelly_king_find_target(jelly_king);
+
+        if (nearest_target) {
+            target = &nearest_target->point;
+        } else {
+            target = player_get_position(player_get());
+        }
+
+        for (int i = 0; i < 3; i += 1) {
+            int jelly_index = jelly_king_next_minion(jelly_king);
+
+            if (jelly_index == -1) {
+                break;
+            }
+
+            vector2_t rotation;
+            vector2RandomUnitCircle(&rotation);
+
+            vector3_t pos = {
+                .x = target->x + rotation.y * MINION_SPAWN_RADIUS,
+                .y = target->y,
+                .z = target->z - rotation.x * MINION_SPAWN_RADIUS,
+            };
+
+            jelly_king->minion[jelly_index] = jelly_spawn_at(&pos, &rotation);
+        }
     }
 }
 
@@ -545,6 +603,9 @@ void jelly_king_update(void* data) {
         case JELLY_KING_FACE_PLAYER:
             jelly_king_face_player(jelly_king);
             break;
+        case JELLY_KING_SPAWN_MINIONS:
+            jelly_king_spawn_minions_update(jelly_king);
+            break;
         case JELLY_KING_DIE:
             jelly_king_update_die(jelly_king);
             break;
@@ -582,6 +643,7 @@ void jelly_king_init(struct jelly_king* jelly_king, struct jelly_king_definition
     jelly_king->animations.attack_ranged = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "attack_ranged");
     jelly_king->animations.attack_aoe = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "attack_aoe");
     jelly_king->animations.attack_dash = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "attack_dash");
+    jelly_king->animations.spawn_minions = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "spawn_minions");
     jelly_king->animations.die = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "die");
     jelly_king->last_target = (contact_t){};
 

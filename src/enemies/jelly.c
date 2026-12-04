@@ -474,7 +474,6 @@ entity_id jelly_launch_at(vector3_t* from, vector3_t* offset, entity_id to_targe
     struct jelly_definition definition;
     definition.position = *from;
 
-    vector2_t rotation;
     vector2LookDir(&definition.rotation, offset);
 
     entity_id result = entity_spawn(ENTITY_TYPE_jelly, &definition);
@@ -494,4 +493,33 @@ entity_id jelly_launch_at(vector3_t* from, vector3_t* offset, entity_id to_targe
     );
 
     return result;
+}
+
+entity_id jelly_spawn_at(vector3_t* target, vector2_t* rotation) {
+    struct jelly_definition definition = {
+        .position = *target,
+        .rotation = *rotation,
+    };
+
+    definition.position.y += 0.02f;
+
+    entity_id result = entity_spawn(ENTITY_TYPE_jelly, &definition);
+
+    jelly_t* jelly = entity_get(result);
+
+    float start_scale = 0.01f;
+
+    jelly->transform.scale = start_scale;
+    dynamic_object_set_scale(&jelly->collider,start_scale);
+    jelly->shear_spring.y = jelly->transform.position.y;
+    jelly->shear_velocity.y = 2.0f;
+    dynamic_object_wake(&jelly->collider);
+    jelly->collider.velocity.y = 5.0f;
+    jelly->is_jumping = 1;
+    jelly->is_attacking = 0;
+    jelly->current_target = 1;
+    jelly->jump_timer = 0.0f;
+
+    return result;
+
 }
