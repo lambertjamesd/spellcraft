@@ -377,7 +377,6 @@ void material_load(struct material* into, FILE* material_file) {
                 {
                     uint16_t k[6];
                     fread(k, sizeof(uint16_t), 6, material_file);
-                    debugf("k5 = %d\n", k[5]);
                     rdpq_set_yuv_parms(k[0], k[1], k[2], k[3], k[4], k[5]);
                 }
                 break;

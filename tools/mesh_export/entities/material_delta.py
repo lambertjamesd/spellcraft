@@ -86,7 +86,9 @@ def determine_material_delta(start: material.Material, end: material.Material) -
 
     if end.flags and (not start.flags or start.flags != end.flags):
         result.flags = end.flags
-        
+
+    if end.yuv != None and (start.yuv == None or start.yuv != end.yuv):
+        result.yuv = end.yuv
 
     return result
 
@@ -140,6 +142,9 @@ def determine_material_cost(mat: material.Material) -> float:
         result += CHANGE_MODE
 
     if mat.flags:
+        result += CHANGE_MODE
+
+    if mat.yuv:
         result += CHANGE_MODE
 
     return result
@@ -212,3 +217,6 @@ def apply_material_delta(delta: material.Material, into: material.Material):
 
     if delta.flags != None:
         into.flags = delta.flags
+
+    if delta.yuv != None:
+        into.yuv = delta.yuv
