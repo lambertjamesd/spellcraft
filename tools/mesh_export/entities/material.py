@@ -623,7 +623,7 @@ class Tex():
         self.s = TexAxis()
         self.t = TexAxis()
         self.frames: list[str] | None = None
-        self.palette_data = None
+        self.palette_data: list[int] | None = None
         self.fmt = 'FMT_NONE'
         self.width = 128
         self.height = 128
@@ -712,6 +712,12 @@ class Tex():
 
     def byte_size(self) -> int:
         return _fmt_bit_size[self.fmt] * self.width * self.height // 8
+
+    def pack_size(self) -> int:
+        if self.palette_data:
+            return 2048 + len(self.palette_data) * 2
+
+        return self.byte_size()
     
 
     def __eq__(self, value: object) -> bool:

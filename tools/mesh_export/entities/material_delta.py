@@ -5,7 +5,7 @@ def determine_tex_delta(start: material.Tex | None, end: material.Tex | None, st
     if not start or not end:
         return end
     
-    if start == end and not end.palette_data:
+    if start == end and not end.palette_data and not st0_filename:
         return None
     
     accept_last_image_data = True
@@ -24,7 +24,7 @@ def determine_tex_delta(start: material.Tex | None, end: material.Tex | None, st
     if start.frames == end.frames:
         result.frames = None
 
-    if result.filename == None and result.palette_data == None and result.frames == None:
+    if result.filename == None and result.palette_data == None and result.frames == None and not st0_filename:
         return None
 
     return result
