@@ -189,7 +189,7 @@ void material_use_tex(rdpq_tile_t tile, struct material_tex* tex) {
         &tex->params
     );
 
-    rdpq_set_tile_size_fx(tile, tex->s0, tex->t0, tex->s1, tex->t1);
+    rdpq_set_tile_size_fx(tile, tex->s0, tex->t0, tex->s1 + 4, tex->t1 + 4);
 }
 
 void material_load(struct material* into, FILE* material_file) {
@@ -455,7 +455,7 @@ void material_check_texture_scroll(int tile, struct material_tex* tex, float ani
     rdpq_set_tile_size_fx(
         tile, 
         x_offset + tex->s0, y_offset + tex->t0, 
-        x_offset + tex->s1, y_offset + tex->t1
+        x_offset + tex->s1 + 4, y_offset + tex->t1 + 4
     );
 }
 

@@ -564,7 +564,7 @@ void render_batch_finish(struct render_batch* batch, mat4x4 view_proj_matrix, T3
                             rdpq_set_tile_size_fx(
                                 TILE0, 
                                 attr->scroll.x + tex->s0, attr->scroll.y + tex->t0, 
-                                attr->scroll.x + tex->s1, attr->scroll.y + tex->t1
+                                attr->scroll.x + tex->s1 + 4, attr->scroll.y + tex->t1 + 4
                             );
                             should_apply_scroll = false;
                         }
@@ -575,7 +575,7 @@ void render_batch_finish(struct render_batch* batch, mat4x4 view_proj_matrix, T3
                             rdpq_set_tile_size_fx(
                                 TILE1, 
                                 attr->scroll.x + tex->s0, attr->scroll.y + tex->t0, 
-                                attr->scroll.x + tex->s1, attr->scroll.y + tex->t1
+                                attr->scroll.x + tex->s1 + 4, attr->scroll.y + tex->t1 + 4
                             );
                             should_apply_scroll = false;
                         }
