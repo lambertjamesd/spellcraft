@@ -11,6 +11,7 @@
 #include "../render/animator.h"
 #include "jelly.h"
 #include "../cutscene/cutscene_actor.h"
+#include "jelly_king_launch_ball.h"
 
 struct jelly_king_animations {
     struct animation_clip* idle;
@@ -49,6 +50,8 @@ struct jelly_king {
     enum jelly_king_state state;
     contact_t last_target;
 
+    jelly_king_ball_attack_t ball_attack;
+
     union {
         struct {
             int number_left;
@@ -79,6 +82,8 @@ struct jelly_king {
     uint8_t last_minion;
     uint8_t next_lauch_offset;
 };
+
+typedef struct jelly_king jelly_king_t;
 
 void jelly_king_init(struct jelly_king* jelly_king, struct jelly_king_definition* definition, entity_id id);
 void jelly_king_destroy(struct jelly_king* jelly_king);

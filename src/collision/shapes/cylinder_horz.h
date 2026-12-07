@@ -8,4 +8,14 @@
 void cylinder_horz_minkowski_sum(void* data, struct Vector3* direction, struct Vector3* output);
 void cylinder_horz_bounding_box(void* data, struct Vector2* rotation, struct Box3D* box);
 
+#define CYLINDER_COLLIDER_HORZ(radius, half_length) \
+    .minkowsi_sum = cylinder_horz_minkowski_sum, \
+    .bounding_box = cylinder_horz_bounding_box,  \
+    .data = {                               \
+        .cylinder = {                       \
+            (radius),                       \
+            (half_length),                  \
+        },                                  \
+    }
+
 #endif

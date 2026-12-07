@@ -83,6 +83,7 @@ void collision_scene_add_with_type(void* object, enum collision_element_type typ
 void collision_scene_add(struct dynamic_object* object) {
     collision_scene_add_with_type(object, COLLISION_ELEMENT_TYPE_DYNAMIC);
     hash_map_set(&g_scene.entity_mapping, object->entity_id, object);
+    dynamic_object_wake(object);
 }
 
 struct dynamic_object* collision_scene_find_object(entity_id id) {

@@ -36,6 +36,8 @@
 #define DASH_ACCEL              8.0f
 #define MAX_DASH_SPEED          20.0f
 
+#define BALL_ATTACK_SPEED       10.0f
+
 #define DEFAULT_LAUNCH_SPEED    6.0f
 
 #define MAX_CHANGE_TIME         4.0f
@@ -147,7 +149,7 @@ bool jelly_king_can_fire_minion(struct jelly_king* jelly_king) {
     return false;
 }
 
-void jelly_king_fire_minions(struct jelly_king* jelly_king, int count) {
+void jelly_king_attack_ranged(struct jelly_king* jelly_king, int count) {
     jelly_king->state_data.fire_minion.number_left = count;
     jelly_king->state = JELLY_KING_ATTACK_AIMING;
 }
@@ -205,6 +207,29 @@ void jelly_king_spawn_minions(struct jelly_king* jelly_king) {
     animator_run_clip(&jelly_king->cutscene_actor.animator, jelly_king->animations.spawn_minions, 0.0f, false);
 }
 
+void jelly_king_choose_ranged_attack(struct jelly_king* jelly_king) {
+    if (randomInRangef(0.0f, 1.0f) > 0.5f) {
+        jelly_king_attack_ranged(jelly_king, 1);
+    } else {
+        jelly_king_spawn_minions(jelly_king);
+    }
+}
+
+void jelly_king_fire_ball(jelly_king_t* jelly_king) {
+    if (jelly_king->ball_attack.active) {
+        return;
+    }
+
+    vector3_t start = jelly_king->cutscene_actor.transform.position;
+    start.y += 1.0f;
+
+    vector3_t vel;
+    vector2ToLookDir(&jelly_king->cutscene_actor.transform.rotation, &vel);
+    vector3Scale(&vel, &vel, BALL_ATTACK_SPEED);
+
+    jelly_king_launch_ball_launch(&jelly_king->ball_attack, &start, &vel, jelly_king->cutscene_actor.collider.entity_id);
+}
+
 bool jelly_move_towards_target(struct jelly_king* jelly_king, struct contact* nearest_target) {
     if (jelly_king_rotate_to_target(jelly_king, nearest_target, 0.5f)) {
         struct Vector3 targetVel;
@@ -254,7 +279,7 @@ void jelly_king_idle(struct jelly_king* jelly_king) {
                 jelly_king_start_dash(jelly_king);
             }
         } else if (distanceSq > MIN_SHOOT_ATTACK * MIN_SHOOT_ATTACK && jelly_king_can_fire_minion(jelly_king)) {
-            jelly_king_spawn_minions(jelly_king);
+            jelly_king_choose_ranged_attack(jelly_king);
         }
     }
 }
@@ -392,15 +417,15 @@ void jelly_king_reaim(struct jelly_king* jelly_king) {
     jelly_king->state = JELLY_KING_ATTACK_AIMING;
 }
 
-void jelly_king_attack_ranged(struct jelly_king* jelly_king) {
+void jelly_king_attack_ranged_update(struct jelly_king* jelly_king) {
     if (!cutscene_actor_is_animating_clip(&jelly_king->cutscene_actor, jelly_king->animations.attack_ranged)) {
         jelly_king_reaim(jelly_king);
         return;
     }
 
     if (cutscene_actor_get_animator_events(&jelly_king->cutscene_actor).attack) {
-        jelly_king_fire_jelly(jelly_king);
-        jelly_king_reaim(jelly_king);
+        jelly_king_fire_ball(jelly_king);
+        jelly_king_start_idle(jelly_king);
     }
 }
 
@@ -465,7 +490,7 @@ void jelly_king_dash_turnaround(struct jelly_king* jelly_king) {
         if (mathfRandomFloat() > DASH_COMBO_PROBABILITY) {
             jelly_king_start_idle(jelly_king);
         } else {
-            jelly_king_spawn_minions(jelly_king);
+            jelly_king_choose_ranged_attack(jelly_king);
         }
         return;
     }
@@ -571,6 +596,8 @@ void jelly_king_update(void* data) {
         return;
     }
 
+    jelly_king_launch_ball_update(&jelly_king->ball_attack);
+
     jelly_king->actor_def.collider.data.cylinder.half_height = jelly_king_collider.data.cylinder.half_height * jelly_king->renderable.mesh_render.armature.pose[0].scale.y;
     jelly_king->actor_def.collider.data.cylinder.radius = jelly_king_collider.data.cylinder.radius * jelly_king->renderable.mesh_render.armature.pose[0].scale.x;
 
@@ -586,7 +613,7 @@ void jelly_king_update(void* data) {
             jelly_king_bite_attack(jelly_king);
             break;
         case JELLY_KING_ATTACK_RANGED:
-            jelly_king_attack_ranged(jelly_king);
+            jelly_king_attack_ranged_update(jelly_king);
             break;
         case JELLY_KING_ATTACK_AIMING:
             jelly_king_attack_aiming(jelly_king);
@@ -646,6 +673,7 @@ void jelly_king_init(struct jelly_king* jelly_king, struct jelly_king_definition
     jelly_king->animations.spawn_minions = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "spawn_minions");
     jelly_king->animations.die = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "die");
     jelly_king->last_target = (contact_t){};
+    jelly_king_launch_ball_init(&jelly_king->ball_attack);
 
     jelly_king_start_idle(jelly_king);
 
@@ -672,6 +700,7 @@ void jelly_king_destroy(struct jelly_king* jelly_king) {
     update_remove(jelly_king);
     cutscene_actor_destroy(&jelly_king->cutscene_actor);
     collision_scene_remove_trigger(&jelly_king->vision);
+    jelly_king_launch_ball_destroy(&jelly_king->ball_attack);
 
     for (int i = 0; i < MAX_JELLY_MINIONS; i += 1) {
         entity_despawn(jelly_king->minion[i]);
