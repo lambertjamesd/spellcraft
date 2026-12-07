@@ -26,6 +26,15 @@ func room_crossing()
     crossing_jelly_all_died = crossing_jelly_0_died and crossing_jelly_1_died and crossing_jelly_2_died;
 end
 
+
+
+scene rune_hallway_unlocked: bool = true;
+scene rune_hallway_ballsocket: bool;
+
+func room_hallway_to_rune()
+	rune_hallway_unlocked = rune_hallway_ballsocket;
+end
+
 scene pottery_wheel_spin_0: bool;
 scene pottery_wheel_0: i8;
 scene pottery_wheel_spin_1: bool;
