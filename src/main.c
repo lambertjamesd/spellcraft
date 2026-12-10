@@ -54,10 +54,12 @@ void setup() {
     fade_effect_set((color_t){0, 0, 0, 255}, 0.0f);
     fade_effect_set((color_t){0, 0, 0, 0}, 3.0f);
 
-    scene_queue_next("rom:/scenes/material_testing.scene");
+    // scene_queue_next("rom:/scenes/material_testing.scene");
     // scene_queue_next("rom:/scenes/fire_trials.scene#pot_repair");
     // scene_queue_next("rom:/scenes/fire_trials.scene#bossdoor");
     // scene_queue_next("rom:/scenes/fire_trials.scene#test_firespinroom");
+    scene_queue_next("rom:/scenes/fire_trials.scene#test");
+    // scene_queue_next("rom:/scenes/fire_trials.scene#vinewalk");
 	
     // scene_queue_next("rom:/scenes/fire_trials.scene#default");
     // scene_queue_next("rom:/scenes/overworld_test.scene");
@@ -252,7 +254,7 @@ static resolution_t custom_res = {SCREEN_WD, SCREEN_HT, false};
 bool render_frame(surface_t* zbuffer) {
     if (current_game_mode == GAME_MODE_TRANSITION_TO_MENU) {
         buffer_count = 2;
-        display_change(custom_res, DEPTH_16_BPP, 2, GAMMA_NONE, FILTERS_RESAMPLE);
+        display_change(custom_res, DEPTH_16_BPP, 2, GAMMA_NONE, FILTERS_DISABLED);
 
         surface_t* fb = display_get();
         
@@ -295,7 +297,7 @@ bool render_frame(surface_t* zbuffer) {
     }
 
     if (buffer_count == 2 && current_game_mode == GAME_MODE_3D) {
-        display_change(custom_res, DEPTH_16_BPP, 3, GAMMA_NONE, FILTERS_RESAMPLE);
+        display_change(custom_res, DEPTH_16_BPP, 3, GAMMA_NONE, FILTERS_DISABLED);
     }
 
     surface_t* fb = display_try_get();
@@ -327,9 +329,11 @@ int main(void)
 		custom_res.height = 288;
 	}
 
-    display_init(custom_res, DEPTH_16_BPP, 3, GAMMA_NONE, FILTERS_RESAMPLE);
+    display_init(custom_res, DEPTH_16_BPP, 3, GAMMA_NONE, FILTERS_DISABLED);
     // display_set_fps_limit(30.0f);
-	// *(volatile uint32_t*)0xA4400000 |= 0x300; //disables resampling on the VI
+
+	*(volatile uint32_t*)0xA4400000 |= 0x300; //disables resampling on the VI
+	
 	rdpq_init();
     t3d_init((T3DInitParams){});
     tpx_init((TPXInitParams){});
