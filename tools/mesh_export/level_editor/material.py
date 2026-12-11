@@ -29,6 +29,7 @@ class TexScrollAxisProperties(bpy.types.PropertyGroup):
     end: bpy.props.FloatProperty(name="End", default=0)
     time: bpy.props.FloatProperty(name="Time", default=0, min=0)
     phase_shift: bpy.props.FloatProperty(name="Phase Shift", default=0, min=0, max=1)
+    mask_bits: bpy.props.IntProperty(name="Mask Bits", default=0, min=0, max=16)
     pingpong: bpy.props.BoolProperty(name="Ping Pong", default=False, description="Reverse direction at the end instead of looping")
 
 class TexScrollProperties(bpy.types.PropertyGroup):
@@ -61,6 +62,7 @@ class MATERIAL_PT_spellcraft_collision(bpy.types.Panel):
         col.prop(axis, "end")
         col.prop(axis, "time")
         col.prop(axis, "phase_shift")
+        col.prop(axis, "mask_bits")
         col.prop(axis, "pingpong")
 
     def _draw_tex(self, layout, tex_scroll, label):

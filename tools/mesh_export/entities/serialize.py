@@ -284,7 +284,7 @@ def _serialize_scroll(file, scroll: material.TexScroll, size: int):
         scroll.type.value,
         1 if scroll.pingpong else 0,
         math.floor(scroll.phase_shift * 255 + 0.5),
-        0,
+        scroll.mask_bits,
         math.floor(scroll.start * size * 4 + 0.5),
         math.floor(scroll.end * size * 4 + 0.5),
         scroll.time,

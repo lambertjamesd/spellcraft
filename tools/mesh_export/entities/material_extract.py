@@ -379,6 +379,7 @@ def _determine_scroll(tex_axis: material.TexAxis, tex_scroll_axis):
         tex_axis.scroll.end = tex_scroll_axis.end
         tex_axis.scroll.time = tex_scroll_axis.time
         tex_axis.scroll.phase_shift = tex_scroll_axis.phase_shift
+        tex_axis.scroll.mask_bits = tex_scroll_axis.mask_bits
         tex_axis.scroll.pingpong = tex_scroll_axis.pingpong
 
 

@@ -34,7 +34,7 @@ struct material_scroll {
     uint8_t type; // material_scroll_type_t
     bool pingpong;
     uint8_t phase_shift;
-    uint8_t reserved;
+    uint8_t mask_bits;
     int16_t start;
     int16_t end;
     float time;

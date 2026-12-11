@@ -441,7 +441,13 @@ int material_calc_offset(material_scroll_t* scroll, float anim_time) {
             break;
     }
 
-    return (int)mathfLerp(scroll->start, scroll->end, time);
+    int result = (int)mathfLerp(scroll->start, scroll->end, time);
+
+    if (scroll->mask_bits) {
+        result &= -1 << scroll->mask_bits;
+    }
+
+    return result;
 }
 
 void material_check_texture_scroll(int tile, struct material_tex* tex, float anim_time) {

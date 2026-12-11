@@ -576,6 +576,7 @@ class TexScroll():
         self.end: float = 0
         self.time: float = 0
         self.phase_shift: float = 0
+        self.mask_bits: int = 0
         self.pingpong: bool = False
     
 class TexAxis():
