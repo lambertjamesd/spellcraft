@@ -46,6 +46,8 @@
 #define DASH_COMBO_PROBABILITY  0.4f
 #define BACK_STAB_ESCAPE_PROBABILITY 0.4f
 
+#define TELEPORT_RARDIUS        13.0f
+
 static cutscene_actor_def_t jelly_cutscene_actor = {
     .eye_level = 1.8f,
     .move_speed = SPEED,
@@ -179,20 +181,15 @@ void jelly_king_start_bite_aim(struct jelly_king* jelly_king) {
     jelly_king_set_rotation_speed(jelly_king, MAX_AIM_ROTATE_PER_SECOND);
 }
 
-void jelly_king_start_dash(struct jelly_king* jelly_king) {
-    jelly_king->state = JELLY_KING_ATTACK_DASH;
-    cutscene_actor_run_clip(&jelly_king->cutscene_actor, jelly_king->animations.attack_dash, 0.0f, false);
+void jelly_king_start_teleport(struct jelly_king* jelly_king) {
+    jelly_king->state = JELLY_KING_ATTACK_TELEPORT;
+    jelly_king->state_data.teleport.did_teleport = false;
+    cutscene_actor_run_clip(&jelly_king->cutscene_actor, jelly_king->animations.teleport_start, 0.0f, false);
 }
 
 void jelly_king_die(struct jelly_king* jelly_king) {
     jelly_king->state = JELLY_KING_DIE;
     cutscene_actor_run_clip(&jelly_king->cutscene_actor, jelly_king->animations.die, 0.0f, false);
-}
-
-void jelly_king_start_dash_turnaround(struct jelly_king* jelly_king) {
-    jelly_king->state = JELLY_KING_DASH_TURNAROUND;
-    animator_run_clip(&jelly_king->cutscene_actor.animator, jelly_king->animations.idle, 0.0f, true);
-    jelly_king_set_rotation_speed(jelly_king, MAX_FACE_PLAYER_ROTATE_PER_SECOND);
 }
 
 void jelly_king_start_face_player(struct jelly_king* jelly_king) {
@@ -276,7 +273,7 @@ void jelly_king_idle(struct jelly_king* jelly_king) {
             } else if (mathfRandomFloat() > DASH_ATTACK_PROBABILITY) {
                 jelly_king_start_bite_aim(jelly_king);
             } else {
-                jelly_king_start_dash(jelly_king);
+                jelly_king_start_teleport(jelly_king);
             }
         } else if (distanceSq > MIN_SHOOT_ATTACK * MIN_SHOOT_ATTACK && jelly_king_can_fire_minion(jelly_king)) {
             jelly_king_choose_ranged_attack(jelly_king);
@@ -463,36 +460,32 @@ void jelly_king_attack_aoe(struct jelly_king* jelly_king) {
     }
 }
 
-void jelly_king_attack_dash(struct jelly_king* jelly_king) {
+void jelly_king_teleport(struct jelly_king* jelly_king) {
     if (!cutscene_actor_is_animating(&jelly_king->cutscene_actor)) {
-        jelly_king_start_dash_turnaround(jelly_king);
-        return;
-    }
-
-    if (cutscene_actor_get_animator_events(&jelly_king->cutscene_actor).attack) {
-        struct Vector3 forward;
-        vector2ToLookDir(cutscene_actor_get_rot(&jelly_king->cutscene_actor), &forward);
-        struct Vector3* vel = cutscene_actor_get_vel(&jelly_king->cutscene_actor);
-        vector3AddScaled(vel, &forward, DASH_ACCEL, vel);
-
-        float speedSqrd = vector3MagSqrd(vel);
-
-        if (speedSqrd > MAX_DASH_SPEED * MAX_DASH_SPEED) {
-            vector3Scale(vel, vel, MAX_DASH_SPEED / sqrtf(speedSqrd));
-        }
-    }
-}
-
-void jelly_king_dash_turnaround(struct jelly_king* jelly_king) {
-    struct contact* nearest_target = jelly_king_find_target(jelly_king);
-    
-    if (!nearest_target || jelly_king_rotate_to_target(jelly_king, nearest_target, 0.95f)) {
-        if (mathfRandomFloat() > DASH_COMBO_PROBABILITY) {
-            jelly_king_start_idle(jelly_king);
-        } else {
+        if (jelly_king->state_data.teleport.did_teleport) {
             jelly_king_choose_ranged_attack(jelly_king);
+        } else {
+            vector3_t* player_pos = player_get_position(player_get());
+
+            transform_sa_t* transform = &jelly_king->cutscene_actor.transform;
+            vector3_t offset;
+            vector3Sub(&jelly_king->spawn_start, &transform->position, &offset);
+            offset.y = 0.0f;
+            
+            if (vector3MagSqrd2D(&offset) < 0.001f) {
+                offset = gRight;
+            } else {
+                vector3Normalize(&offset, &offset);
+            }
+
+            vector3Scale(&offset, &offset, TELEPORT_RARDIUS);
+            vector3Add(player_pos, &offset, &transform->position);
+            vector2LookDir(&transform->rotation, &offset);
+            vector2Negate(&transform->rotation, &transform->rotation);
+
+            cutscene_actor_run_clip(&jelly_king->cutscene_actor, jelly_king->animations.teleport_end, 0.0f, false);
+            jelly_king->state_data.teleport.did_teleport = true;
         }
-        return;
     }
 }
 
@@ -581,7 +574,7 @@ float jelly_king_on_damage(void* data, struct damage_info* damage) {
                 if (mathfRandomFloat() < BACK_STAB_ESCAPE_PROBABILITY) {
                     jelly_king_start_aoe_attack(jelly_king);
                 } else {
-                    jelly_king_start_dash(jelly_king);
+                    jelly_king_start_teleport(jelly_king);
                 }
             }
         }
@@ -621,11 +614,8 @@ void jelly_king_update(void* data) {
         case JELLY_KING_ATTACK_AOE:
             jelly_king_attack_aoe(jelly_king);
             break;
-        case JELLY_KING_ATTACK_DASH:
-            jelly_king_attack_dash(jelly_king);
-            break;
-        case JELLY_KING_DASH_TURNAROUND:
-            jelly_king_dash_turnaround(jelly_king);
+        case JELLY_KING_ATTACK_TELEPORT:
+            jelly_king_teleport(jelly_king);
             break;
         case JELLY_KING_FACE_PLAYER:
             jelly_king_face_player(jelly_king);
@@ -669,10 +659,12 @@ void jelly_king_init(struct jelly_king* jelly_king, struct jelly_king_definition
     jelly_king->animations.attack = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "attack");
     jelly_king->animations.attack_ranged = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "attack_ranged");
     jelly_king->animations.attack_aoe = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "attack_aoe");
-    jelly_king->animations.attack_dash = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "attack_dash");
+    jelly_king->animations.teleport_start = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "teleport_start");
+    jelly_king->animations.teleport_end = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "teleport_end");
     jelly_king->animations.spawn_minions = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "spawn_minions");
     jelly_king->animations.die = cutscene_actor_find_clip(&jelly_king->cutscene_actor, "die");
     jelly_king->last_target = (contact_t){};
+    jelly_king->spawn_start = definition->position;
     jelly_king_launch_ball_init(&jelly_king->ball_attack);
 
     jelly_king_start_idle(jelly_king);

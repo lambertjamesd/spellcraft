@@ -46,6 +46,7 @@ void jelly_king_launch_ball_launch(jelly_king_ball_attack_t* ball, vector3_t* at
     );
 
     collision_scene_add(&ball->collider);
+    dynamic_object_wake(&ball->collider);
     ball->collider.velocity = *velocity;
     ball->collider.collision_group = jelly_id;
     ball->collider.weight_class = WEIGHT_CLASS_HEAVY;

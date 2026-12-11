@@ -73,6 +73,7 @@ void cutscene_actor_init(
         &actor->transform.position,
         &actor->transform.rotation
     );
+    dynamic_object_wake(&actor->collider);
 
     actor->collider.collision_group = def->collision_group;
     actor->collider.weight_class = WEIGHT_CLASS_HEAVY;

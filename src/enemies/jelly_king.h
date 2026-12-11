@@ -18,7 +18,8 @@ struct jelly_king_animations {
     struct animation_clip* attack;
     struct animation_clip* attack_ranged;
     struct animation_clip* attack_aoe;
-    struct animation_clip* attack_dash;
+    struct animation_clip* teleport_start;
+    struct animation_clip* teleport_end;
     struct animation_clip* spawn_minions;
     struct animation_clip* die;
 };
@@ -30,8 +31,7 @@ enum jelly_king_state {
     JELLY_KING_ATTACK_RANGED,
     JELLY_KING_ATTACK_AIMING,
     JELLY_KING_ATTACK_AOE,
-    JELLY_KING_ATTACK_DASH,
-    JELLY_KING_DASH_TURNAROUND,
+    JELLY_KING_ATTACK_TELEPORT,
     JELLY_KING_FACE_PLAYER,
     JELLY_KING_SPAWN_MINIONS,
     JELLY_KING_DIE,
@@ -49,6 +49,7 @@ struct jelly_king {
     struct Vector2 max_rotate;
     enum jelly_king_state state;
     contact_t last_target;
+    vector3_t spawn_start;
 
     jelly_king_ball_attack_t ball_attack;
 
@@ -69,8 +70,8 @@ struct jelly_king {
             bool did_bite;
         } bite;
         struct {
-            bool did_dash;
-        } dash;
+            bool did_teleport;
+        } teleport;
         struct {
             bool did_spawn;
         } spawn_minions;
