@@ -4,8 +4,8 @@
 #include "../collision/collision_scene.h"
 #include "../collision/shapes/sphere.h"
 
-static color_t lit_color = {0x5C, 0xB6, 0xC5, 0xFF};
-static color_t unlit_color = {0x2D, 0x29, 0x24, 0xFF};
+static color_t lit_color = {0x2D, 0xC5, 0xD3, 0xFF};
+static color_t unlit_color = {0x2D, 0x29, 0x24, 0x00};
 
 #define MAX_PENDING_BALLS   4
 
