@@ -218,8 +218,6 @@ contact_t* dynamic_object_get_ground(struct dynamic_object* object) {
     contact_t* result = NULL;
 
     while (contact) {
-        int priority = surface_ground_priorities[(int)contact->surface_type];
-
         if (contact->normal.y > 0.001f) {
             result = dynamic_object_choose_better_floor(result, contact);
         }

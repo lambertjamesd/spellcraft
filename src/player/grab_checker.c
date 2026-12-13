@@ -131,7 +131,7 @@ void grab_checker_cast_climb(grab_checker_t* checker, dynamic_object_t* player_c
     checker->position.z = player_collider->position->z - wall_contact->normal.z * CLIMB_OFFSET;
 
     if (checker->climb_timer) {
-        checker->collider.position->y += 0.1f;
+        checker->collider.position->y += 0.01f;
         checker->collider.velocity = (struct Vector3){0.0f, -1.0f, 0.0f};
      } else {
         checker->position.y = player_collider->position->y + max_grab_height;

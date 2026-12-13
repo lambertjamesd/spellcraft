@@ -415,6 +415,7 @@ bool player_check_grab(struct player* player, struct Vector3* target_direction, 
         case GRAB_MODE_CLIMB: {
             struct Vector3 target;
             grab_checker_get_climb_to(&player->grab_checker, &target);
+            grab_checker_reset(&player->grab_checker);
     
             float height = target.y - player->cutscene_actor.transform.position.y;
     
