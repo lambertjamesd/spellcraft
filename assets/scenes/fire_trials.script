@@ -27,8 +27,12 @@ func room_crossing()
 end
 
 scene rune_hallway_elevator_active: bool = false;
-scene rune_room_unlocked: bool = false;
+scene rune_room_unlocked: bool = true;
+scene rune_room_solved: bool = false;
 
+func room_rune()
+    rune_room_unlocked = rune_room_solved;
+end
 
 scene pottery_wheel_spin_0: bool;
 scene pottery_wheel_0: i8;
