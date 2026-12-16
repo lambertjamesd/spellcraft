@@ -107,7 +107,9 @@ void armature_destroy(struct armature* armature) {
 
     free(armature->placeholders);
     free(armature->pose);
-    armature->pose = 0;
+    armature->placeholders = NULL;
+    armature->pose = NULL;
+    armature->definition = NULL;
 }
 
 void armature_build_pose(struct armature* armature, T3DMat4* pose) {
