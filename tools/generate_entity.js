@@ -57,7 +57,7 @@ function generate_definition(name) {
 }
 
 function generate_entity_entry(name) {
-    return `ENTITY_DEFINITION(${name}, fields_empty),`;
+    return `ENTITY_DEFINITION(${name}),`;
 }
 
 function generate_include(name) {
