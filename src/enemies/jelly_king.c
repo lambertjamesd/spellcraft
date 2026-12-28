@@ -674,6 +674,7 @@ void jelly_king_destroy(struct jelly_king* jelly_king) {
     cutscene_actor_destroy(&jelly_king->cutscene_actor);
     collision_scene_remove_trigger(&jelly_king->vision);
     jelly_king_launch_ball_destroy(&jelly_king->ball_attack);
+    health_destroy(&jelly_king->health);
 
     for (int i = 0; i < MAX_JELLY_MINIONS; i += 1) {
         entity_despawn(jelly_king->minion[i]);
