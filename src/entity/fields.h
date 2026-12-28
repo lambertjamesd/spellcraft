@@ -60,6 +60,9 @@ extern struct entity_field_type_location fields_camera_focus[];
 extern struct entity_field_type_location fields_sign[];
 #define FIELD_COUNT_sign 1
 
+extern struct entity_field_type_location fields_rotating_fire[];
+#define FIELD_COUNT_rotating_fire 0
+
 extern struct entity_field_type_location fields_electric_ball[];
 #define FIELD_COUNT_electric_ball 0
 

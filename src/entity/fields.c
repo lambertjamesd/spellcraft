@@ -30,6 +30,7 @@ struct entity_field_type_location fields_camera_focus[] = {};
 struct entity_field_type_location fields_sign[] = {
     { .offset = offsetof(struct sign_definition, message), .type = ENTITY_FIELD_TYPE_STRING },
 };
+struct entity_field_type_location fields_rotating_fire[] = {};
 struct entity_field_type_location fields_electric_ball[] = {};
 struct entity_field_type_location fields_electric_ball_grabber[] = {};
 struct entity_field_type_location fields_electric_ball_dropper[] = {};

@@ -18,6 +18,7 @@
 #include "../objects/water_cube.h"
 #include "../objects/room_portal.h"
 #include "../objects/burning_thorns.h"
+#include "../objects/rotating_fire.h"
 #include "../objects/sign.h"
 #include "../objects/trigger_cube.h"
 #include "../objects/line_mesh.h"
@@ -85,6 +86,7 @@ static struct entity_definition scene_entity_definitions[ENTITY_TYPE_count] = {
     ENTITY_DEFINITION(burning_thorns),
     ENTITY_DEFINITION(bool_and_logic),
     ENTITY_DEFINITION(camera_focus),
+    ENTITY_DEFINITION(rotating_fire),
     ENTITY_DEFINITION(sign),
     ENTITY_DEFINITION(electric_ball),
     ENTITY_DEFINITION(electric_ball_grabber),

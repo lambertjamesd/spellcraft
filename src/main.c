@@ -58,7 +58,8 @@ void setup() {
     // scene_queue_next("rom:/scenes/fire_trials.scene#bossdoor");
     // scene_queue_next("rom:/scenes/fire_trials.scene#test_firespinroom");
     // scene_queue_next("rom:/scenes/fire_trials.scene#boxroom");
-    scene_queue_next("rom:/scenes/fire_trials.scene#runehallway");
+    // scene_queue_next("rom:/scenes/fire_trials.scene#runehallway");
+    scene_queue_next("rom:/scenes/fire_trials.scene#runeroom");
     // scene_queue_next("rom:/scenes/fire_trials.scene#vinewalk");
     // scene_queue_next("rom:/scenes/fire_trials.scene#crossing");
 
