@@ -23,6 +23,7 @@ void rotating_fire_destroy(rotating_fire_t* rotating_fire) {
     renderable_destroy(&rotating_fire->renderable);
     render_scene_remove(&rotating_fire->renderable);
     collision_scene_remove(&rotating_fire->dynamic_object);
+	update_remove(rotating_fire);
 }
 
 void rotating_fire_common_init() {
