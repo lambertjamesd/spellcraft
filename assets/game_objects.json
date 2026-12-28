@@ -133,6 +133,12 @@
             "type": "sign"
         },
         {
+            "name": "objects_rotating_fire",
+            "description": "",
+            "mesh": "meshes/objects/rotating_fire.blend#rotating_fire",
+            "type": "rotating_fire"
+        },
+        {
             "name": "objects_step_switch",
             "description": "",
             "mesh": "meshes/objects/step_switch.blend#step_switch",
