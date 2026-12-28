@@ -117,6 +117,10 @@ def main():
     if not VALID_NAME.fullmatch(name):
         sys.exit(f"error: '{name}' is not a valid entity name, use only letters, numbers, and underscores")
 
+    # the Makefile leaves these file names out of the game's sources
+    if name.endswith('_test') or name in ('main', 'fields', 'inventory_mapping'):
+        sys.exit(f"error: '{name}' can't be used, the Makefile excludes {name}.c from the game build")
+
     # make all edits before writing so a missing insert point changes nothing
     spawner = read_text(ENTITY_SPAWNER)
     spawner = apply_edit(spawner, '// include_list insert point', f'#include "../entities/{name}.h"')
