@@ -86,7 +86,7 @@ void electric_ball_grabber_init(electric_ball_grabber_t* grabber, struct electri
 
 void electric_ball_grabber_destroy(electric_ball_grabber_t* grabber) {
     collision_scene_remove_trigger(&grabber->trigger);
-    renderable_destroy(&grabber->renderable);
+    renderable_destroy_direct(&grabber->renderable);
     render_scene_remove(&grabber->renderable);
     update_remove(grabber);
     electric_ball_remove_request(grabber->entity_id);
