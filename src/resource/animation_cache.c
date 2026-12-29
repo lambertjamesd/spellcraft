@@ -67,6 +67,10 @@ struct animation_set* animation_cache_load(const char* filename) {
 }
 
 void animation_cache_release(struct animation_set* animations) {
+    if (!animations) {
+        return;
+    }
+
     resource_cache_free(&animation_resource_cache, animations);
 }
 

@@ -116,6 +116,7 @@ void jelly_pot_destroy(jelly_pot_t* jelly_pot, struct jelly_pot_definition* defi
     collision_scene_remove(&jelly_pot->collider);
     health_destroy(&jelly_pot->health);
     update_remove(jelly_pot);
+    collision_scene_remove_trigger(&jelly_pot->vision);
 }
 
 void jelly_pot_common_init() {

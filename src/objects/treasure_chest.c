@@ -107,6 +107,7 @@ void treasure_chest_destroy(struct treasure_chest* treasure_chest) {
     animator_destroy(&treasure_chest->animator);
     animation_cache_release(treasure_chest->animation_set);
     update_remove(treasure_chest);
+    interactable_destroy(&treasure_chest->interactable);
 }
 
 void treasure_chest_common_init() {

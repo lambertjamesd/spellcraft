@@ -538,6 +538,7 @@ void golem_enemy_destroy(golem_enemy_t* golem_enemy, struct golem_enemy_definiti
     update_remove(golem_enemy);
     collision_scene_remove_trigger(&golem_enemy->vision);
     collision_scene_remove(&golem_enemy->collider);
+    animator_destroy(&golem_enemy->animator);
 
     golem_fist_destroy(&golem_enemy->fist_r);
     golem_fist_destroy(&golem_enemy->fist_l);
