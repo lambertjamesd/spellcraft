@@ -1,7 +1,9 @@
 #include "entity_test.h"
 
 #include <stdio.h>
+#include <string.h>
 #include "../collision/collision_scene.h"
+#include "../cutscene/expression_evaluate.h"
 #include "../effects/assets.h"
 #include "../entity/entity_spawner.h"
 #include "../entity/interactable.h"
@@ -86,6 +88,20 @@ static int test_heap_used() {
     return stats.used;
 }
 
+static void test_clear_scene_variables(void* data) {
+    expression_set_scene_variables(NULL);
+}
+
+void test_use_scene_variables(struct test_context* t) {
+    static uint32_t scene_variables[4];
+    memset(scene_variables, 0, sizeof(scene_variables));
+
+    // unloading a scene clears the scene variables, so do that first
+    test_unload_scene();
+    test_defer_call(t, test_clear_scene_variables, NULL);
+    expression_set_scene_variables(scene_variables);
+}
+
 void test_entity_cleanup_raw(struct test_context* t, enum entity_type_id type, void* definition, const char* location) {
     test_unload_scene();
     test_global_assets_destroy();
@@ -112,6 +128,15 @@ void test_entity_cleanup_raw(struct test_context* t, enum entity_type_id type, v
     test_reset_resource_caches();
 
     int leaked_bytes = test_heap_used() - heap_before;
+
+    // don't let pointers to the freed entity break the tests that run after
+    // this one
+    if (has_interactable) {
+        interactable_reset();
+    }
+    if (has_collider) {
+        collision_scene_reset();
+    }
 
     // failing a test jumps out of this function so
     // put everything back before checking the results

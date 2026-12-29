@@ -1,5 +1,6 @@
 #include "training_dummy.h"
 #include "../test/framework_test.h"
+#include "../test/entity_test.h"
 #include "../collision/collision_scene.h"
 #include "../collision/shapes/sphere.h"
 
@@ -67,4 +68,12 @@ TEST(test_training_dummy) {
 
     collision_scene_remove(&projectile);
     training_dummy_destroy(&dummy);
+}
+
+TEST(test_training_dummy_cleanup) {
+    struct training_dummy_definition definition = {
+        .position = {0.0f, 0.0f, 0.0f},
+        .rotation = {1.0f, 0.0f},
+    };
+    test_entity_cleanup(t, ENTITY_TYPE_training_dummy, &definition);
 }

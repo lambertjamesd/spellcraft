@@ -16,4 +16,8 @@ void test_entity_cleanup_raw(struct test_context* t, enum entity_type_id type, v
 // but they are loaded again before this returns
 #define test_entity_cleanup(t, type, definition) test_entity_cleanup_raw(t, type, definition, __FILE__ ":" STRINGIZE(__LINE__))
 
+// for definitions that use SCENE_VARIABLE_FLAG. Unloads the current test scene
+// and uses zeroed scene variables until the end of the test
+void test_use_scene_variables(struct test_context* t);
+
 #endif
