@@ -276,6 +276,7 @@ void door_base_destroy(door_base_t* door) {
     renderable_destroy(&door->renderable);
     render_scene_remove(door);
     collision_scene_remove(&door->collider);
+    interactable_destroy(&door->interactable);
     animator_destroy(&door->animator);
     if (door->animation_set) {
         animation_cache_release(door->animation_set);
@@ -299,12 +300,12 @@ void door_base_lock(door_base_t* door, door_lock_definition_t* lock_definition) 
     door->interact_blocker = lock_definition->interact_blocker;
 
     door->lock_model = tmesh_cache_load(lock_definition->mesh_filename);
-    door->animation_set = lock_definition->animations_filename ? animation_cache_load(lock_definition->animations_filename) : NULL;
+    door->lock_animation_set = lock_definition->animations_filename ? animation_cache_load(lock_definition->animations_filename) : NULL;
 
     animator_init(&door->lock_animator, &door->lock_model->armature);
     armature_init(&door->lock_armatrue, &door->lock_model->armature);
 
-    animator_run_clip(&door->lock_animator, animation_set_find_clip(door->animation_set, "lock"), 0.0f, false);
+    animator_run_clip(&door->lock_animator, animation_set_find_clip(door->lock_animation_set, "lock"), 0.0f, false);
     door->is_unlocking = false;
 }
 
@@ -316,7 +317,7 @@ void door_base_unlock(door_base_t* door) {
     }
 
     door->is_unlocking = true;
-    animator_run_clip(&door->lock_animator, animation_set_find_clip(door->animation_set, "unlock"), 0.0f, false);
+    animator_run_clip(&door->lock_animator, animation_set_find_clip(door->lock_animation_set, "unlock"), 0.0f, false);
 }
 
 bool door_base_is_unlocked(door_base_t* door) {
