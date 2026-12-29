@@ -3,6 +3,7 @@
 
 #include "util/init.h"
 #include "test/framework_test.h"
+#include "test/report_test.h"
 #include "savefile/savefile.h"
 
 // set with make tests TEST_FILTER=...
@@ -40,5 +41,7 @@ int main() {
 
     debugf("TESTS DONE\n");
 
-    return 0;
+    // the report uses its own display settings
+    console_close();
+    test_report_show();
 }

@@ -33,7 +33,7 @@ static void test_check_for_leak(struct test_context* t, const char* name, memory
     sys_get_heap_stats(&end);
 
     if (start.used != end.used) {
-        debugf("    leaked %d bytes in %s\n", end.used - start.used, name);
+        test_logf("    leaked %d bytes in %s\n", end.used - start.used, name);
     }
 
     test_eqi(t, start.used, end.used);

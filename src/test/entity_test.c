@@ -57,8 +57,7 @@ static int test_report_loaded_resources() {
         resource_cache_t* cache = test_resource_caches[i].cache;
 
         for (int entry = 0; entry < cache->entry_count; entry += 1) {
-            fprintf(
-                stderr, 
+            test_logf(
                 "    %s still loaded %s references %d\n", 
                 test_resource_caches[i].name, 
                 cache->entries[entry].filename, 
@@ -92,7 +91,7 @@ void test_entity_cleanup_raw(struct test_context* t, enum entity_type_id type, v
     test_global_assets_destroy();
 
     if (test_report_loaded_resources()) {
-        fprintf(stderr, "    the resources above were leaked before this test\n");
+        test_logf("    the resources above were leaked before this test\n");
     }
 
     // the first time an entity is spawned can allocate memory that is kept 
@@ -121,19 +120,19 @@ void test_entity_cleanup_raw(struct test_context* t, enum entity_type_id type, v
     const char* name = entity_def_get(type)->name;
 
     if (!did_spawn || !did_despawn) {
-        fprintf(stderr, "    %s could not be spawned and despawned\n", name);
+        test_logf("    %s could not be spawned and despawned\n", name);
     }
     if (loaded_resources) {
-        fprintf(stderr, "    %s did not release %d resources\n", name, loaded_resources);
+        test_logf("    %s did not release %d resources\n", name, loaded_resources);
     }
     if (leaked_bytes) {
-        fprintf(stderr, "    %s leaked %d bytes\n", name, leaked_bytes);
+        test_logf("    %s leaked %d bytes\n", name, leaked_bytes);
     }
     if (has_interactable) {
-        fprintf(stderr, "    %s did not call interactable_destroy\n", name);
+        test_logf("    %s did not call interactable_destroy\n", name);
     }
     if (has_collider) {
-        fprintf(stderr, "    %s is still in the collision scene\n", name);
+        test_logf("    %s is still in the collision scene\n", name);
     }
 
     if (!did_spawn || !did_despawn || loaded_resources || leaked_bytes || has_interactable || has_collider) {

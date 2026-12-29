@@ -234,10 +234,7 @@ UCODES := $(shell find src/ -type f -name '*.S' | sort)
 UCODE_OBJS := $(UCODES:src/%.S=$(BUILD_DIR)/%.o)
 OBJS := $(BUILD_DIR)/main.o $(SOURCE_OBJS) $(UCODE_OBJS)
 
-# Tests run in link order. memory_test.c loads whole scenes, so it goes last to
-# keep a crash there from hiding the results of the other tests.
-TEST_SOURCES_LAST := src/debug/memory_test.c
-TEST_SOURCES := $(filter-out $(TEST_SOURCES_LAST),$(shell find src/ -type f -name '*_test.c' | sort)) $(TEST_SOURCES_LAST)
+TEST_SOURCES := $(shell find src/ -type f -name '*_test.c' | sort)
 TEST_SOURCE_OBJS := $(TEST_SOURCES:src/%.c=$(BUILD_DIR)/%.o)
 TEST_OBJS := $(SOURCE_OBJS) $(TEST_SOURCE_OBJS) $(UCODE_OBJS)
 

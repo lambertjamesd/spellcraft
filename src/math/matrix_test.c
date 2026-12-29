@@ -18,8 +18,7 @@ void test_mtx_equal_raw(struct test_context* t, mat4x4 a, mat4x4 b, const char* 
         return;
     }
 
-    fprintf(
-        stderr, 
+    test_logf(
         "| %8.4f %8.4f %8.4f %8.4f |    | %8.4f %8.4f %8.4f %8.4f |\n"
         "| %8.4f %8.4f %8.4f %8.4f |    | %8.4f %8.4f %8.4f %8.4f |\n"
         "| %8.4f %8.4f %8.4f %8.4f | != | %8.4f %8.4f %8.4f %8.4f |\n"

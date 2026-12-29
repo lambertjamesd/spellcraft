@@ -55,6 +55,10 @@ struct test_entry {
  */
 void test_run_all(const char* filter);
 
+// Prints to the debug log. If the test fails, the message is also shown
+// in the report on screen
+void test_logf(const char* format, ...) __attribute__((format(printf, 1, 2)));
+
 void test_fatal_raw(struct test_context* t, const char* message, const char* location);
 
 void test_eqi_raw(struct test_context* t, int expected, int actual, const char* location);
@@ -85,6 +89,8 @@ void test_str_equal_raw(struct test_context* t, const char* expected, const char
 
 #define test_str_equal(t, expected, actual) test_str_equal_raw(t, expected, actual, __FILE__ ":" STRINGIZE(__LINE__))
 
+// prints a summary to the debug log and adds the results to the report shown
+// by test_report_show()
 void test_report_failures();
 
 // loads a scene shared between tests, does nothing if it is already loaded
