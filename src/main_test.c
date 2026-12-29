@@ -29,6 +29,8 @@ void test_hash_map(struct test_context* t);
 void test_filename_replace_ext(struct test_context* t);
 void test_filename_replace_ext_keeps_input(struct test_context* t);
 void test_filename_replace_ext_bounds(struct test_context* t);
+void test_boss_door_cleanup(struct test_context* t);
+void test_boss_door_locked_cleanup(struct test_context* t);
 void test_memory_leaks(struct test_context* t);
 void test_resource_cache(struct test_context* t);
 void test_resource_swap(struct test_context* t);
@@ -100,6 +102,10 @@ int main() {
     test_run(test_cone_minkowski_sum);
     test_run(test_cone_bounding_box);
     
+    // these empty the resource caches, see test_entity_cleanup()
+    test_run(test_boss_door_cleanup);
+    test_run(test_boss_door_locked_cleanup);
+
     test_run(test_memory_leaks);
 
     test_report_failures();

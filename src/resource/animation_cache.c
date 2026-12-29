@@ -5,7 +5,7 @@
 #include <string.h>
 #include <libdragon.h>
 
-static struct resource_cache animation_resource_cache;
+struct resource_cache animation_resource_cache;
 
 void animation_cache_swap(void* a, void* b) {
     animation_set_t* new_resource = (animation_set_t*)a;

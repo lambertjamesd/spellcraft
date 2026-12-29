@@ -291,6 +291,18 @@ void resource_cache_destroy(struct resource_cache* cache) {
     cache->entry_count = 0;
 }
 
+void resource_cache_reset(struct resource_cache* cache) {
+    // removes entries that have already been released
+    resource_cache_flush();
+
+    for (int i = 0; i < cache->entry_count; i += 1) {
+        cache->entries[i].reference_count = 0;
+        resource_cache_schedule_sweep(cache, &cache->entries[i]);
+    }
+
+    resource_cache_destroy(cache);
+}
+
 static void resource_cache_set_hot_reload(struct resource_cache* cache, const char* ext) {
     resource_cache_hot_reload_t* empty_slot = NULL;
 

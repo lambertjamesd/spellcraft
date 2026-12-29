@@ -66,6 +66,10 @@ resource_cache_entry_t* resource_cache_find_entry(struct resource_cache* cache, 
 // processes any pending deferred removals and then frees the cache
 // all resources must have been released before calling this
 void resource_cache_destroy(struct resource_cache* cache);
+// frees every resource in the cache, even those that are still referenced, and
+// then destroys the cache. Any pointers to those resources are left dangling
+// so this is only meant for starting from a clean state, such as in tests
+void resource_cache_reset(struct resource_cache* cache);
 // returns the resource for filename, loading it if needed, 
 // and increments its reference count
 void* resource_cache_use(struct resource_cache* cache, const char* filename);

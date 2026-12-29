@@ -2,7 +2,7 @@
 
 #include "resource_cache.h"
 
-static struct resource_cache wav_resource_cache;
+struct resource_cache wav_resource_cache;
 
 static void* wav_cache_entry_load(const char* filename) {
     return wav64_load(filename, NULL);

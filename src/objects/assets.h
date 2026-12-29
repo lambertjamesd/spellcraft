@@ -9,6 +9,7 @@ struct object_assets {
 };
 
 void object_assets_init();
+void object_assets_destroy();
 struct object_assets* object_assets_get();
 
 #endif

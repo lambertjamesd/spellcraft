@@ -8,6 +8,7 @@ struct spell_assets {
     struct tmesh* projectile_mesh;
     struct tmesh* projectile_ice_mesh;
     struct tmesh* projectile_appear;
+    struct animation_set* projectile_animations;
     struct animation_clip* projectile_appear_clip;
     struct tmesh* sheild_mesh;
     
@@ -52,6 +53,7 @@ struct spell_assets {
 };
 
 void spell_assets_init();
+void spell_assets_destroy();
 struct spell_assets* spell_assets_get();
 
 #endif

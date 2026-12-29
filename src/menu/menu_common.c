@@ -29,26 +29,41 @@ static char* menu_spell_icon_filename[SPELL_ICON_COUNT] = {
 };
 
 void menu_common_init() {
-    // material_cache_release() never called
     menu_background_material = material_cache_load("rom:/materials/menu/menu_corner.mat");
-    // material_cache_release() never called
     menu_border_material = material_cache_load("rom:/materials/menu/menu_border.mat");
-    // material_cache_release() never called
     menu_border_TR_material = material_cache_load("rom:/materials/menu/menu_border_transparent.mat");
-    // material_cache_release() never called
     menu_icons_material = material_cache_load("rom:/materials/menu/menu_icons.mat");
-    // material_cache_release() never called
     spell_cursor_material = material_cache_load("rom:/materials/menu/menu_cursor.mat");
-    // material_cache_release() never called
     solid_primitive_material = material_cache_load("rom:/materials/menu/solid_primitive.mat");
-    // material_cache_release() never called
     current_spell_icon = material_cache_load("rom:/materials/menu/current_spell_icon.mat");
-    // material_cache_release() never called
     sprite_blit = material_cache_load("rom:/materials/menu/sprite_blit.mat");
 
     for (int i = 0; i < SPELL_ICON_COUNT; i += 1) {
-        // material_cache_release() never called
         menu_spell_icons[i] = material_cache_load(menu_spell_icon_filename[i]);
+    }
+}
+
+void menu_common_destroy() {
+    material_cache_release(menu_background_material);
+    menu_background_material = NULL;
+    material_cache_release(menu_border_material);
+    menu_border_material = NULL;
+    material_cache_release(menu_border_TR_material);
+    menu_border_TR_material = NULL;
+    material_cache_release(menu_icons_material);
+    menu_icons_material = NULL;
+    material_cache_release(spell_cursor_material);
+    spell_cursor_material = NULL;
+    material_cache_release(solid_primitive_material);
+    solid_primitive_material = NULL;
+    material_cache_release(current_spell_icon);
+    current_spell_icon = NULL;
+    material_cache_release(sprite_blit);
+    sprite_blit = NULL;
+
+    for (int i = 0; i < SPELL_ICON_COUNT; i += 1) {
+        material_cache_release(menu_spell_icons[i]);
+        menu_spell_icons[i] = NULL;
     }
 }
 

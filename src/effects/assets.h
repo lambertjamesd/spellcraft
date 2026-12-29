@@ -9,6 +9,7 @@ struct effect_assets {
 };
 
 void effect_assets_init();
+void effect_assets_destroy();
 struct effect_assets* effect_assets_get();
 
 #endif
