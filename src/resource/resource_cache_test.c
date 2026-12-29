@@ -94,7 +94,7 @@ static resource_cache_entry_t* find(resource_cache_t* target, const char* name) 
     return resource_cache_find_entry(target, name, false);
 }
 
-static void test_resource_cache_reference_counting(struct test_context* t) {
+TEST(test_resource_cache_reference_counting) {
     reset_caches(record_free, record_other_free);
 
     // entries are allocated on first use
@@ -142,7 +142,7 @@ static void test_resource_cache_reference_counting(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_revive_before_sweep(struct test_context* t) {
+TEST(test_resource_cache_revive_before_sweep) {
     reset_caches(record_free, record_other_free);
 
     load(&cache, "a", RESOURCE_A);
@@ -166,7 +166,7 @@ static void test_resource_cache_revive_before_sweep(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_hash_collision(struct test_context* t) {
+TEST(test_resource_cache_hash_collision) {
     reset_caches(record_free, record_other_free);
 
     load(&cache, "a", RESOURCE_A);
@@ -191,7 +191,7 @@ static void test_resource_cache_hash_collision(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_many_entries(struct test_context* t) {
+TEST(test_resource_cache_many_entries) {
     reset_caches(record_free, record_other_free);
 
     // enough entries to force several resizes
@@ -244,7 +244,7 @@ static void test_resource_cache_many_entries(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_real_addresses(struct test_context* t) {
+TEST(test_resource_cache_real_addresses) {
     reset_caches(record_free, record_other_free);
 
     load(&cache, "rom:/meshes/characters/scrapper_kid.anim", (void*)0x80179d10);
@@ -270,7 +270,7 @@ static void test_resource_cache_real_addresses(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_multiple_caches(struct test_context* t) {
+TEST(test_resource_cache_multiple_caches) {
     reset_caches(record_free, record_other_free);
 
     load(&cache, "a", RESOURCE_A);
@@ -300,7 +300,7 @@ static void release_dependency(void* resource) {
     dependency_released_immediately = other_cache.entry_count == 0 && other_free_log_count == 1;
 }
 
-static void test_resource_cache_cascading_free(struct test_context* t) {
+TEST(test_resource_cache_cascading_free) {
     reset_caches(release_dependency, record_other_free);
     dependency_released_immediately = false;
 
@@ -330,7 +330,7 @@ static void test_resource_cache_cascading_free(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_destroy_flushes(struct test_context* t) {
+TEST(test_resource_cache_destroy_flushes) {
     reset_caches(record_free, record_other_free);
 
     load(&cache, "a", RESOURCE_A);
@@ -362,7 +362,7 @@ static void release_resource_a(void* data) {
     resource_cache_free(&cache, RESOURCE_A);
 }
 
-static void test_resource_cache_release_in_deferred_call(struct test_context* t) {
+TEST(test_resource_cache_release_in_deferred_call) {
     reset_caches(record_free, record_other_free);
 
     load(&cache, "a", RESOURCE_A);
@@ -404,7 +404,7 @@ static void record_other_free_and_poll(void* resource) {
     rspq_highpri_sync();
 }
 
-static void test_resource_cache_free_callback_polls_deferred(struct test_context* t) {
+TEST(test_resource_cache_free_callback_polls_deferred) {
     reset_caches(record_free, record_other_free_and_poll);
 
     // both caches are waiting on the sweep so the poll happens
@@ -455,7 +455,7 @@ static void test_resource_cache_free_callback_polls_deferred(struct test_context
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_release_after_sweep_queued(struct test_context* t) {
+TEST(test_resource_cache_release_after_sweep_queued) {
     reset_caches(record_free, record_other_free);
 
     load(&cache, "a", RESOURCE_A);
@@ -492,7 +492,7 @@ static void test_resource_cache_release_after_sweep_queued(struct test_context* 
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_lazy_init(struct test_context* t) {
+TEST(test_resource_cache_lazy_init) {
     reset_caches(record_free, record_other_free);
 
     // nothing to free or reload before the first use
@@ -535,7 +535,7 @@ static void* recursive_load(const char* filename) {
     return RESOURCE_A;
 }
 
-static void test_resource_cache_recursive_load(struct test_context* t) {
+TEST(test_resource_cache_recursive_load) {
     reset_caches(record_free, record_other_free);
     resource_cache_register(&cache, recursive_load, record_free, NULL, NULL);
     recursive_cache_target = &cache;
@@ -618,7 +618,7 @@ static void reset_swap_cache() {
     swap_count = 0;
 }
 
-static void test_resource_cache_swap_in_place(struct test_context* t) {
+TEST(test_resource_cache_swap_in_place) {
     reset_swap_cache();
 
     test_resource_t* existing = load(&cache, "rom:/a" SWAP_EXT, test_resource_new(4, 1));
@@ -656,7 +656,7 @@ static void test_resource_cache_swap_in_place(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_swap_rejected(struct test_context* t) {
+TEST(test_resource_cache_swap_rejected) {
     reset_swap_cache();
 
     test_resource_t* existing = load(&cache, "rom:/a" SWAP_EXT, test_resource_new(4, 1));
@@ -681,7 +681,7 @@ static void test_resource_cache_swap_rejected(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_swap_ignored(struct test_context* t) {
+TEST(test_resource_cache_swap_ignored) {
     reset_swap_cache();
 
     // nothing loaded yet
@@ -714,7 +714,7 @@ static void test_resource_cache_swap_ignored(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_swap_pending_release(struct test_context* t) {
+TEST(test_resource_cache_swap_pending_release) {
     reset_swap_cache();
 
     test_resource_t* existing = load(&cache, "rom:/a" SWAP_EXT, test_resource_new(4, 1));
@@ -736,7 +736,7 @@ static void test_resource_cache_swap_pending_release(struct test_context* t) {
     resource_cache_destroy(&other_cache);
 }
 
-static void test_resource_cache_swap_register(struct test_context* t) {
+TEST(test_resource_cache_swap_register) {
     reset_swap_cache();
 
     // registering the same cache again should reuse its hot reload slot
@@ -765,25 +765,4 @@ static void test_resource_cache_swap_register(struct test_context* t) {
     resource_cache_register(&cache, test_load, record_free, NULL, NULL);
     resource_cache_destroy(&cache);
     resource_cache_destroy(&other_cache);
-}
-
-void test_resource_cache(struct test_context* t) {
-    test_resource_cache_reference_counting(t);
-    test_resource_cache_revive_before_sweep(t);
-    test_resource_cache_hash_collision(t);
-    test_resource_cache_many_entries(t);
-    test_resource_cache_real_addresses(t);
-    test_resource_cache_multiple_caches(t);
-    test_resource_cache_cascading_free(t);
-    test_resource_cache_destroy_flushes(t);
-    test_resource_cache_release_in_deferred_call(t);
-    test_resource_cache_free_callback_polls_deferred(t);
-    test_resource_cache_release_after_sweep_queued(t);
-    test_resource_cache_lazy_init(t);
-    test_resource_cache_recursive_load(t);
-    test_resource_cache_swap_in_place(t);
-    test_resource_cache_swap_rejected(t);
-    test_resource_cache_swap_ignored(t);
-    test_resource_cache_swap_pending_release(t);
-    test_resource_cache_swap_register(t);
 }

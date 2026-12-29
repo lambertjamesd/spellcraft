@@ -83,7 +83,7 @@ static void scenario_load_overworld() {
     scene_release(scene);
 }
 
-void test_memory_leaks(struct test_context* t) {
+TEST(test_memory_leaks) {
     // make sure scenes from other tests don't interfere
     test_unload_scene();
     test_flush_deferred_frees();

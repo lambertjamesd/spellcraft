@@ -12,7 +12,7 @@ static void test_replace_ext(struct test_context* t, const char* input, const ch
     test_str_equal(t, expected, output);
 }
 
-void test_filename_replace_ext(struct test_context* t) {
+TEST(test_filename_replace_ext) {
     // same length, shorter, longer and removed
     test_replace_ext(t, "rom:/meshes/apprentice.tmesh", ".sanim", "rom:/meshes/apprentice.sanim");
     test_replace_ext(t, "rom:/meshes/apprentice.tmesh", ".mat", "rom:/meshes/apprentice.mat");
@@ -31,7 +31,7 @@ void test_filename_replace_ext(struct test_context* t) {
     test_replace_ext(t, "rom:/meshes.v2/apprentice.tmesh", ".anim", "rom:/meshes.v2/apprentice.anim");
 }
 
-void test_filename_replace_ext_keeps_input(struct test_context* t) {
+TEST(test_filename_replace_ext_keeps_input) {
     char input[] = "rom:/meshes/apprentice.tmesh";
     char output[64];
     filename_replace_ext(output, input, ".anim");
@@ -41,7 +41,7 @@ void test_filename_replace_ext_keeps_input(struct test_context* t) {
 
 // with no '.' or '/' in the name the search reaches the start of the string,
 // it must not look at the memory before it
-void test_filename_replace_ext_bounds(struct test_context* t) {
+TEST(test_filename_replace_ext_bounds) {
     char buffer[64];
     memset(buffer, '.', sizeof(buffer));
     char* output = &buffer[8];

@@ -11,7 +11,7 @@ static collider_shape_data_t test_sweep_data = {
     }
 };
 
-void test_sweep_minkowski_sum(struct test_context* t) {
+TEST(test_sweep_minkowski_sum) {
     struct Vector3 result;
 
     sweep_minkowski_sum(
@@ -78,6 +78,6 @@ void test_sweep_minkowski_sum(struct test_context* t) {
     test_near_equalf(t, test_sweep_data.sweep.radius * test_sweep_data.sweep.range.y, result.z);
 }
 
-void test_sweep_bounding_box(struct test_context* t) {
+TEST(test_sweep_bounding_box) {
     test_verify_bb_calculator(t, &test_sweep_data, sweep_bounding_box, sweep_minkowski_sum);
 }

@@ -25,7 +25,7 @@ void test_remove_and_free_object(void* object) {
 
 void collision_scene_collide_single(struct dynamic_object* object, struct Vector3* prev_pos);
 
-void test_collision_scene_collide_single(struct test_context* t) {
+TEST(test_collision_scene_collide_single) {
     test_load_scene("rom:/scenes/testing.scene");
 
     struct Vector3 position = {40.0f, 30.0f, 0.0f};
@@ -46,7 +46,7 @@ void test_collision_scene_collide_single(struct test_context* t) {
     test_ltf(t, object.velocity.x, 0.0f);
 }
 
-void test_collision_scene_collide(struct test_context* t) {
+TEST(test_collision_scene_collide) {
     test_load_scene("rom:/scenes/testing.scene");
 
     struct Vector3 position = {0.0f, 30.0f, 0.0f};
@@ -86,7 +86,7 @@ void test_collision_scene_collide(struct test_context* t) {
 
 contact_t* collision_remove_duplicate_contacts(contact_t* active_contacts);
 
-void test_collision_remove_duplicate_contacts(test_context_t* t) {
+TEST(test_collision_remove_duplicate_contacts) {
     contact_t* a = collision_scene_new_contact();
     contact_t* b = collision_scene_new_contact();
     contact_t* c = collision_scene_new_contact();

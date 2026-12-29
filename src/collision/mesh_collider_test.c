@@ -4,7 +4,7 @@
 
 bool mesh_triangle_shadow_cast(struct mesh_triangle_indices indices, struct Vector3* vertices, struct Vector3* starting_point, struct mesh_shadow_cast_result* result);
 
-void test_mesh_triangle_shadow_cast(struct test_context* t) {
+TEST(test_mesh_triangle_shadow_cast) {
     struct Vector3 vertices[] = {
         {-8.203972f, -20.766230f, 152.183746f},
         {-6.987402f, -20.767448f, 156.924408f},

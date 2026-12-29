@@ -4,7 +4,7 @@
 #include "overworld_private.h"
 #include "../render/defs.h"
 
-void test_overworld_create_top_view(struct test_context* t) {
+TEST(test_overworld_create_top_view) {
     struct overworld overworld = {
         .min = {0.0f, 0.0f},
         // overworld_create_top_view divides by WORLD_SCALE, cancel
@@ -67,7 +67,7 @@ void test_overworld_create_top_view(struct test_context* t) {
     test_vec2_equal(t, (&(struct Vector2){-4.0f, -2.16478419f}), &loop[5]);
 }
 
-void test_overworld_step(struct test_context* t) {
+TEST(test_overworld_step) {
     struct overworld_step_state state = {
         .loop = {
             {0.25f, 0.5f},

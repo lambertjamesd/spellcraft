@@ -47,7 +47,7 @@ static bool test_sprite_filled_with(sprite_t* sprite, uint16_t fill) {
     return true;
 }
 
-static void test_sprite_swap(struct test_context* t) {
+TEST(test_sprite_swap) {
     sprite_t* existing = test_sprite_new(8, 4, FMT_RGBA16, 0x1111);
     sprite_t* next = test_sprite_new(8, 4, FMT_RGBA16, 0x2222);
 
@@ -61,7 +61,7 @@ static void test_sprite_swap(struct test_context* t) {
     free(next);
 }
 
-static void test_sprite_swap_width_changed(struct test_context* t) {
+TEST(test_sprite_swap_width_changed) {
     sprite_t* existing = test_sprite_new(8, 4, FMT_RGBA16, 0x1111);
     sprite_t* next = test_sprite_new(16, 2, FMT_RGBA16, 0x2222);
 
@@ -75,7 +75,7 @@ static void test_sprite_swap_width_changed(struct test_context* t) {
     free(next);
 }
 
-static void test_sprite_swap_format_changed(struct test_context* t) {
+TEST(test_sprite_swap_format_changed) {
     sprite_t* existing = test_sprite_new(8, 4, FMT_RGBA16, 0x1111);
     sprite_t* next = test_sprite_new(8, 4, FMT_IA16, 0x2222);
 
@@ -87,7 +87,7 @@ static void test_sprite_swap_format_changed(struct test_context* t) {
     free(next);
 }
 
-static void test_sprite_swap_height_changed(struct test_context* t) {
+TEST(test_sprite_swap_height_changed) {
     sprite_t* existing = test_sprite_new(8, 4, FMT_RGBA16, 0x1111);
     sprite_t* next = test_sprite_new(8, 8, FMT_RGBA16, 0x2222);
 
@@ -136,7 +136,7 @@ static void test_tmesh_free(tmesh_t* mesh) {
     free(mesh->attachments);
 }
 
-static void test_tmesh_swap(struct test_context* t) {
+TEST(test_tmesh_swap) {
     const char* existing_names[] = {"hand", "removed"};
     const char* next_names[] = {"added", "hand"};
 
@@ -177,7 +177,7 @@ static void test_tmesh_swap(struct test_context* t) {
     test_tmesh_free(&next);
 }
 
-static void test_tmesh_swap_bone_count_changed(struct test_context* t) {
+TEST(test_tmesh_swap_bone_count_changed) {
     const char* names[] = {"hand"};
 
     tmesh_t existing;
@@ -198,7 +198,7 @@ static void test_tmesh_swap_bone_count_changed(struct test_context* t) {
     test_tmesh_free(&next);
 }
 
-static void test_tmesh_swap_placeholder_count_changed(struct test_context* t) {
+TEST(test_tmesh_swap_placeholder_count_changed) {
     tmesh_t existing;
     tmesh_t next;
     test_tmesh_init(&existing, 3, 1, NULL, 0);
@@ -220,7 +220,7 @@ static void test_tmesh_swap_placeholder_count_changed(struct test_context* t) {
 // material
 /////////////////////////
 
-static void test_material_swap(struct test_context* t) {
+TEST(test_material_swap) {
     material_pair_t existing;
     material_pair_t next;
     memset(&existing, 0, sizeof(existing));
@@ -283,7 +283,7 @@ static animation_set_t* test_animation_set_new(int bone_count, const char** name
     return result;
 }
 
-static void test_animation_swap(struct test_context* t) {
+TEST(test_animation_swap) {
     const char* existing_names[] = {"idle", "removed", "walk"};
     const char* next_names[] = {"walk", "idle", "added"};
 
@@ -317,7 +317,7 @@ static void test_animation_swap(struct test_context* t) {
     annotation_clip_set_free(next);
 }
 
-static void test_animation_swap_bone_count_changed(struct test_context* t) {
+TEST(test_animation_swap_bone_count_changed) {
     const char* names[] = {"idle"};
 
     animation_set_t* existing = test_animation_set_new(2, names, 1, 1);
@@ -330,17 +330,4 @@ static void test_animation_swap_bone_count_changed(struct test_context* t) {
 
     annotation_clip_set_free(existing);
     annotation_clip_set_free(next);
-}
-
-void test_resource_swap(struct test_context* t) {
-    test_sprite_swap(t);
-    test_sprite_swap_width_changed(t);
-    test_sprite_swap_format_changed(t);
-    test_sprite_swap_height_changed(t);
-    test_tmesh_swap(t);
-    test_tmesh_swap_bone_count_changed(t);
-    test_tmesh_swap_placeholder_count_changed(t);
-    test_material_swap(t);
-    test_animation_swap(t);
-    test_animation_swap_bone_count_changed(t);
 }

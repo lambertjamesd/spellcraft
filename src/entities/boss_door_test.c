@@ -13,7 +13,7 @@ static struct boss_door_definition test_boss_door_definition(boolean_variable un
     };
 }
 
-void test_boss_door_cleanup(struct test_context* t) {
+TEST(test_boss_door_cleanup) {
     struct boss_door_definition definition = test_boss_door_definition(VARIABLE_DISCONNECTED);
     test_entity_cleanup(t, ENTITY_TYPE_boss_door, &definition);
 }
@@ -23,7 +23,7 @@ static void test_restore_scene_variables(void* variables) {
 }
 
 // a locked door also loads a model and animations for the lock
-void test_boss_door_locked_cleanup(struct test_context* t) {
+TEST(test_boss_door_locked_cleanup) {
     static uint32_t scene_variables[1];
     scene_variables[0] = 0;
 

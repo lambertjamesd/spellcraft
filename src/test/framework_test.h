@@ -22,6 +22,39 @@ typedef void (*test_callback)(struct test_context* context);
 void test_run_raw(test_callback callback, const char* name);
 #define test_run(fn) test_run_raw(fn, #fn)
 
+struct test_entry {
+    test_callback callback;
+    const char* name;
+};
+
+/*
+ * Define a test that test_run_all() runs:
+ *     TEST(test_foo) { test_eqi(t, 1, 1); }
+ * Each one puts an entry in the "tests" section. The section name is a valid
+ * C identifier so the linker defines __start_tests and __stop_tests around it
+ * without needing changes to libdragon's linker script.
+ */
+#define TEST(fn) \
+    void fn(struct test_context* t); \
+    static const struct test_entry fn##_entry \
+        __attribute__((used, section("tests"))) = { fn, #fn }; \
+    void fn(struct test_context* t)
+
+/*
+ * Like TEST(), but the test is only compiled, not run. Switch it to TEST()
+ * once the test, or the code it tests, works.
+ */
+#define TEST_SKIP(fn) \
+    void fn(struct test_context* t) __attribute__((unused)); \
+    void fn(struct test_context* t)
+
+/*
+ * runs every test defined with TEST() whose name matches filter, in link
+ * order. filter is a comma separated list of names, where a trailing *
+ * matches any suffix: "test_hash_map_*,test_ring_malloc". "" runs everything.
+ */
+void test_run_all(const char* filter);
+
 void test_fatal_raw(struct test_context* t, const char* message, const char* location);
 
 void test_eqi_raw(struct test_context* t, int expected, int actual, const char* location);

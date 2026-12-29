@@ -39,7 +39,7 @@ static int test_hash_map_key_with_home(int capacity, int home, int start) {
     return 0;
 }
 
-static void test_hash_map_basic(struct test_context* t) {
+TEST(test_hash_map_basic) {
     hash_map_t map;
 
     test_eqi(t, true, hash_map_init(&map, 8));
@@ -83,7 +83,7 @@ static void test_hash_map_basic(struct test_context* t) {
     test_eqi(t, false, hash_map_is_ready(&map));
 }
 
-static void test_hash_map_init_capacity(struct test_context* t) {
+TEST(test_hash_map_init_capacity) {
     int requested[] = {0, 1, 3, 8, 10, 33, 100};
 
     for (int i = 0; i < (int)(sizeof(requested) / sizeof(*requested)); i += 1) {
@@ -109,7 +109,7 @@ static void test_hash_map_init_capacity(struct test_context* t) {
     }
 }
 
-static void test_hash_map_collision(struct test_context* t) {
+TEST(test_hash_map_collision) {
     hash_map_t map;
     hash_map_init(&map, 8);
 
@@ -144,7 +144,7 @@ static void test_hash_map_collision(struct test_context* t) {
 }
 
 // deleting must not move an entry before its home slot
-static void test_hash_map_delete_keeps_home(struct test_context* t) {
+TEST(test_hash_map_delete_keeps_home) {
     hash_map_t map;
     hash_map_init(&map, 8);
     int mask = map.capacity - 1;
@@ -167,7 +167,7 @@ static void test_hash_map_delete_keeps_home(struct test_context* t) {
 }
 
 // a cluster that wraps from the end of the table to the start
-static void test_hash_map_wrap_around(struct test_context* t) {
+TEST(test_hash_map_wrap_around) {
     hash_map_t map;
     hash_map_init(&map, 8);
     int last = map.capacity - 1;
@@ -196,7 +196,7 @@ static void test_hash_map_wrap_around(struct test_context* t) {
     hash_map_destroy(&map);
 }
 
-static void test_hash_map_null_value(struct test_context* t) {
+TEST(test_hash_map_null_value) {
     hash_map_t map;
     hash_map_init(&map, 8);
 
@@ -224,7 +224,7 @@ static void test_hash_map_null_value(struct test_context* t) {
     hash_map_destroy(&map);
 }
 
-static void test_hash_map_grow(struct test_context* t) {
+TEST(test_hash_map_grow) {
     hash_map_t map;
     hash_map_init(&map, 8);
     int initial_capacity = map.capacity;
@@ -249,7 +249,7 @@ static void test_hash_map_grow(struct test_context* t) {
     hash_map_destroy(&map);
 }
 
-static void test_hash_map_iterate(struct test_context* t) {
+TEST(test_hash_map_iterate) {
     hash_map_t map;
     hash_map_init(&map, 8);
 
@@ -283,7 +283,7 @@ static void test_hash_map_iterate(struct test_context* t) {
     hash_map_destroy(&map);
 }
 
-static void test_hash_map_destroyed(struct test_context* t) {
+TEST(test_hash_map_destroyed) {
     hash_map_t map;
     hash_map_init(&map, 8);
     hash_map_set(&map, 1, TEST_VALUE(1));
@@ -302,7 +302,7 @@ static void test_hash_map_destroyed(struct test_context* t) {
 }
 
 // compares against a simple array under random inserts and deletes
-static void test_hash_map_random(struct test_context* t) {
+TEST(test_hash_map_random) {
     #define RANDOM_KEY_RANGE    256
 
     hash_map_t map;
@@ -344,17 +344,4 @@ static void test_hash_map_random(struct test_context* t) {
     hash_map_destroy(&map);
 
     #undef RANDOM_KEY_RANGE
-}
-
-void test_hash_map(struct test_context* t) {
-    test_hash_map_basic(t);
-    test_hash_map_init_capacity(t);
-    test_hash_map_collision(t);
-    test_hash_map_delete_keeps_home(t);
-    test_hash_map_wrap_around(t);
-    test_hash_map_null_value(t);
-    test_hash_map_grow(t);
-    test_hash_map_iterate(t);
-    test_hash_map_destroyed(t);
-    test_hash_map_random(t);
 }

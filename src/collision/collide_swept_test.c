@@ -41,7 +41,7 @@ static struct dynamic_object_type simple_cube_object = {
     .friction = 0.0f,
 };
 
-void test_collide_object_swept_to_triangle(struct test_context* t) {
+TEST(test_collide_object_swept_to_triangle) {
     struct object_mesh_collide_data collide_data;
     struct Vector3 prev_pos = {0.5f, 0.25f, -1.0f};
     struct Vector3 position = {0.5f, 0.25f, 1.0f};
@@ -73,7 +73,7 @@ void test_collide_object_swept_to_triangle(struct test_context* t) {
     test_eqi(t, false, did_hit);
 }
 
-void test_collide_object_to_mesh_swept(struct test_context* t) {
+TEST(test_collide_object_to_mesh_swept) {
     struct Vector3 prev_pos = {0.5f, 0.25f, -1.0f};
     struct Vector3 position = {0.5f, 0.25f, 1.0f};
 

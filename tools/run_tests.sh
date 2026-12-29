@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Build spellcraft_test.z64, run it in ares and print the test log.
 #
-# Usage: tools/run_tests.sh [-t SECONDS] [-g GDB_SCRIPT]
+# Usage: tools/run_tests.sh [-t SECONDS] [-g GDB_SCRIPT] [-f FILTER]
 #
 #   -t SECONDS     give up after this long (default 30)
+#   -f FILTER      only run the tests matching FILTER, a comma separated list
+#                  of names where a trailing * matches any suffix, e.g.
+#                  'test_hash_map_*,test_ring_malloc'. Rebuilds the test ROM.
 #   -g GDB_SCRIPT  start ares paused with its GDB server on port 8080, then run
 #                  gdb-multiarch in batch mode on build/test.elf with this
 #                  script. The script should start with
@@ -21,17 +24,19 @@ GDB=${GDB:-gdb-multiarch}
 GDB_PORT=8080
 TIMEOUT=30
 GDB_SCRIPT=
+FILTER=
 
-while getopts "t:g:" opt; do
+while getopts "t:g:f:" opt; do
     case $opt in
         t) TIMEOUT=$OPTARG ;;
         g) GDB_SCRIPT=$(realpath "$OPTARG") ;;
-        *) echo "usage: $0 [-t SECONDS] [-g GDB_SCRIPT]" >&2; exit 2 ;;
+        f) FILTER=$OPTARG ;;
+        *) echo "usage: $0 [-t SECONDS] [-g GDB_SCRIPT] [-f FILTER]" >&2; exit 2 ;;
     esac
 done
 
 cd "$ROOT"
-make tests
+make tests TEST_FILTER="$FILTER"
 
 LOG=$(mktemp)
 ARES_ARGS=(--setting Input/Defocus=Allow)
@@ -77,6 +82,6 @@ if ! grep -q "^TESTS DONE" "$LOG"; then
     echo "run_tests: tests did not finish (timeout ${TIMEOUT}s, crash, or gdb left the CPU halted)" >&2
     exit 1
 fi
-if grep -q "^TEST FAIL" "$LOG"; then
+if grep -q "^TEST FAIL\|^NO TESTS MATCH" "$LOG"; then
     exit 1
 fi

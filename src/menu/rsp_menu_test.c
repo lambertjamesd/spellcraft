@@ -3,7 +3,7 @@
 #include "rsp_menu.h"
 #include "rsp/rsp_menu_defs.h"
 
-void test_menu_microcode(struct test_context* t) {
+TEST(test_menu_microcode) {
     menu_init();
 
     transform_2d_t transform = {2.0f, 0.0f, 0.0f, 0.0f, 2.0f, 0.0f};

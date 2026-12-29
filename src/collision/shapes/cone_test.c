@@ -5,7 +5,7 @@
 #include "../../math/constants.h"
 #include <libdragon.h>
 
-void test_cone_minkowski_sum(struct test_context* t) {
+TEST(test_cone_minkowski_sum) {
     collider_shape_data_t data = {
         .cone = {
             .size = { 1.0f, 1.0f, 2.0f },
@@ -33,7 +33,7 @@ void test_cone_minkowski_sum(struct test_context* t) {
     test_near_equalf(t, 0.0f, output.z);
 }
 
-void test_cone_bounding_box(struct test_context* t) {
+TEST(test_cone_bounding_box) {
     collider_shape_data_t data = {
         .cone = {
             .size = { 1.0f, 1.0f, 2.0f },

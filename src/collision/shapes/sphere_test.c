@@ -3,7 +3,7 @@
 #include "../../test/framework_test.h"
 #include "../dynamic_object.h"
 
-void test_sphere_minkowski_sum(struct test_context* t) {
+TEST(test_sphere_minkowski_sum) {
     struct Vector3 offset;
     struct Vector3 result;
 

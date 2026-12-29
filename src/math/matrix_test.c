@@ -35,7 +35,7 @@ void test_mtx_equal_raw(struct test_context* t, mat4x4 a, mat4x4 b, const char* 
 
 #define test_mtx_equal(t, expected, actual) test_mtx_equal_raw(t, expected, actual, __FILE__ ":" STRINGIZE(__LINE__))
 
-void test_matrix_inverse(struct test_context* t) {
+TEST(test_matrix_inverse) {
     mat4x4 mtx;
     mat4x4 mtx_inverse;
     mat4x4 mtx_inverse_expected;

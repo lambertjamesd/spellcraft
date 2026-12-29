@@ -5,7 +5,7 @@
 
 bool ring_has_allocated_block(struct ring_allocator* allocator);
 
-void test_ring_malloc(struct test_context* t) {
+TEST(test_ring_malloc) {
     struct ring_allocator allocator;
     ring_init(&allocator, 256);
     test_eqi(t, 256, ring_get_free_memory(&allocator));

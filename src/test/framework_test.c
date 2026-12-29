@@ -36,6 +36,55 @@ void test_run_raw(test_callback callback, const char* name) {
     // tmesh_cache_destroy();
 }
 
+extern const struct test_entry __start_tests[];
+extern const struct test_entry __stop_tests[];
+
+/*
+ * true if name matches one of the comma separated patterns in filter, or the
+ * filter is empty. A pattern ending in * matches every name starting with
+ * the rest of it.
+ */
+static bool test_name_matches(const char* name, const char* filter) {
+    if (!*filter) {
+        return true;
+    }
+
+    const char* pattern = filter;
+
+    while (*pattern) {
+        const char* end = strchr(pattern, ',');
+        if (!end) {
+            end = pattern + strlen(pattern);
+        }
+
+        size_t len = end - pattern;
+
+        if (len > 0 && pattern[len - 1] == '*') {
+            if (strncmp(name, pattern, len - 1) == 0) {
+                return true;
+            }
+        } else if (len > 0 && strlen(name) == len && strncmp(name, pattern, len) == 0) {
+            return true;
+        }
+
+        pattern = *end ? end + 1 : end;
+    }
+
+    return false;
+}
+
+void test_run_all(const char* filter) {
+    for (const struct test_entry* entry = __start_tests; entry < __stop_tests; entry += 1) {
+        if (test_name_matches(entry->name, filter)) {
+            test_run_raw(entry->callback, entry->name);
+        }
+    }
+
+    if (total_test_count == 0) {
+        fprintf(stderr, "NO TESTS MATCH %s\n", filter);
+    }
+}
+
 void test_fatal_raw(struct test_context* t, const char* message, const char* location) {
     fprintf(stderr, "FATAL %s at %s\n", message, location);
     longjmp(t->jump, 1);

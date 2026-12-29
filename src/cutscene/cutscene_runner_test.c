@@ -98,7 +98,7 @@ void test_do_string_test(cutscene_t* cutscene, on_string_fn_end_t expect, const 
     assert(expect.complete);
 };
 
-void test_cutscene_runner(struct test_context* t) {
+TEST(test_cutscene_runner) {
     scene_t* prev_scene = current_scene;
 
     cutscene_t* cutscene = cutscene_load("rom:/scripts/test/fn_call_test.script");

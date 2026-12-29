@@ -17,7 +17,7 @@ static struct dynamic_object_type test_projectile_collision = {
     .friction = 0.25f,
 };
 
-void test_training_dummy(struct test_context* t) {
+TEST(test_training_dummy) {
     struct training_dummy dummy;
     struct training_dummy_definition definition = (struct training_dummy_definition){
         {0.0f, 0.0f, 0.0f},

@@ -114,7 +114,7 @@ bool test_kd_triangle_callback(void* data, int triangle_index, int collision_lay
     return true;
 }
 
-void test_kd_tree_lookup(struct test_context* t) {
+TEST(test_kd_tree_lookup) {
     struct Box3D lookup_box = {
         {-9.0f, -4.0f, -9.0f},
         {-8.0f, -3.0f, -8.0f},
@@ -142,6 +142,6 @@ void test_kd_tree_lookup(struct test_context* t) {
     test_eqi(t, 3, result.call_mask);
 }
 
-void test_kd_tree_shadow_cast(struct test_context* t) {
+TEST_SKIP(test_kd_tree_shadow_cast) {
     
 }

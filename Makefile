@@ -234,9 +234,24 @@ UCODES := $(shell find src/ -type f -name '*.S' | sort)
 UCODE_OBJS := $(UCODES:src/%.S=$(BUILD_DIR)/%.o)
 OBJS := $(BUILD_DIR)/main.o $(SOURCE_OBJS) $(UCODE_OBJS)
 
-TEST_SOURCES := $(shell find src/ -type f -name '*_test.c' | sort)
+# Tests run in link order. memory_test.c loads whole scenes, so it goes last to
+# keep a crash there from hiding the results of the other tests.
+TEST_SOURCES_LAST := src/debug/memory_test.c
+TEST_SOURCES := $(filter-out $(TEST_SOURCES_LAST),$(shell find src/ -type f -name '*_test.c' | sort)) $(TEST_SOURCES_LAST)
 TEST_SOURCE_OBJS := $(TEST_SOURCES:src/%.c=$(BUILD_DIR)/%.o)
 TEST_OBJS := $(SOURCE_OBJS) $(TEST_SOURCE_OBJS) $(UCODE_OBJS)
+
+# Keep TEST() entries in source order; GCC otherwise reverses them.
+$(BUILD_DIR)/%_test.o: CFLAGS += -fno-toplevel-reorder
+
+# make tests TEST_FILTER=test_hash_map_*,test_ring_malloc builds a test ROM that
+# only runs the matching tests (see test_run_all). The stamp file is rewritten
+# only when the filter changes, so main_test.c rebuilds exactly then.
+TEST_FILTER ?=
+TEST_FILTER_STAMP := $(BUILD_DIR)/test_filter
+$(shell mkdir -p $(BUILD_DIR) && printf '%s\n' '$(TEST_FILTER)' | cmp -s - $(TEST_FILTER_STAMP) || printf '%s\n' '$(TEST_FILTER)' > $(TEST_FILTER_STAMP))
+$(BUILD_DIR)/main_test.o: $(TEST_FILTER_STAMP)
+$(BUILD_DIR)/main_test.o: CFLAGS += -DTEST_FILTER='"$(TEST_FILTER)"'
 
 filesystem/: $(SPRITES) $(TMESHES) $(MATERIALS) $(SCENES) $(CANIM) $(REPAIRS) $(FONTS) $(SCRIPTS_COMPILED) $(SOUND_EFFECTS) $(MUSIC) filesystem/scripts/globals.dat
 
