@@ -159,4 +159,6 @@ static inline void dynamic_object_sleep(struct dynamic_object* object) {
     object->is_sleeping = true;
 }
 
+void dynamic_object_type_from_shape(dynamic_object_type_t* type, collider_shape_t* shape);
+
 #endif

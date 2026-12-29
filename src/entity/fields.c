@@ -74,3 +74,6 @@ struct entity_field_type_location fields_rune_upgrade[] = {
 struct entity_field_type_location fields_boss_door[] = {
     { .offset = offsetof(struct boss_door_definition, on_interact), .type = ENTITY_FIELD_TYPE_STRING },
 };
+struct entity_field_type_location fields_generic_actor[] = {
+    { .offset = offsetof(struct generic_actor_definition, mesh), .type = ENTITY_FIELD_TYPE_STRING },
+};

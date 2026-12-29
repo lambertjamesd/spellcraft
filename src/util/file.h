@@ -8,4 +8,6 @@ char* file_read_string(FILE* file);
 
 char* filename_find_ext(char* filename);
 
+void filename_replace_ext(char* output, const char* input, const char* ext);
+
 #endif

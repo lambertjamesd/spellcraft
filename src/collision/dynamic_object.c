@@ -2,6 +2,11 @@
 
 #include "../time/time.h"
 #include "../math/minmax.h"
+#include "../math/mathf.h"
+#include "shapes/box.h"
+#include "shapes/capsule.h"
+#include "shapes/cylinder.h"
+#include "shapes/sphere.h"
 #include <math.h>
 #include <stddef.h>
 #include <libdragon.h>
@@ -294,4 +299,37 @@ bool dynamic_object_is_crushed(struct dynamic_object* object) {
 void dynamic_object_set_scale(struct dynamic_object* object, float scale) {
     object->scale = scale;
     dynamic_object_recalc_bb(object);
+}
+
+// only sets the shape, properties such as friction and bounce are left as is
+void dynamic_object_type_from_shape(dynamic_object_type_t* type, collider_shape_t* shape) {
+    switch (shape->type) {
+        case COLLIDER_SHAPE_SPHERE:
+            type->minkowsi_sum = sphere_minkowski_sum;
+            type->bounding_box = sphere_bounding_box;
+            type->data.sphere.radius = shape->half_size.x;
+            break;
+        case COLLIDER_SHAPE_CAPSULE:
+            type->minkowsi_sum = capsule_minkowski_sum;
+            type->bounding_box = capsule_bounding_box;
+            type->data.capsule.radius = shape->half_size.x;
+            // half_size includes the rounded ends
+            type->data.capsule.inner_half_height = maxf(shape->half_size.y - shape->half_size.x, 0.0f);
+            break;
+        case COLLIDER_SHAPE_BOX:
+            type->minkowsi_sum = box_minkowski_sum;
+            type->bounding_box = box_bounding_box;
+            type->data.box.half_size = shape->half_size;
+            break;
+        case COLLIDER_SHAPE_CYLINDER:
+            type->minkowsi_sum = cylinder_minkowski_sum;
+            type->bounding_box = cylinder_bounding_box;
+            type->data.cylinder.radius = shape->half_size.x;
+            type->data.cylinder.half_height = shape->half_size.y;
+            break;
+        default:
+            assert(false);
+    }
+
+    type->center = shape->center;
 }

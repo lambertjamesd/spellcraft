@@ -23,5 +23,6 @@
 #include "../resource/animation_cache.h"
 #include "../scene/scene_definition.h"
 #include "../time/time.h"
+#include "../util/file.h"
 
 #endif

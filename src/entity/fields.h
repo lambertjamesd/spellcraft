@@ -132,3 +132,6 @@ extern struct entity_field_type_location fields_rune_upgrade[];
 extern struct entity_field_type_location fields_boss_door[];
 #define FIELD_COUNT_boss_door 1
 
+extern struct entity_field_type_location fields_generic_actor[];
+#define FIELD_COUNT_generic_actor 1
+

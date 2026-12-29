@@ -630,8 +630,6 @@ void jelly_king_init(struct jelly_king* jelly_king, struct jelly_king_definition
         &jelly_king->actor_def,
         id,
         &jelly_king->cutscene_actor.transform,
-        NPC_TYPE_JELLY_KING,
-        0,
         &jelly_king->renderable.mesh_render.armature,
         "rom:/meshes/enemies/jelly_king.anim"
     );

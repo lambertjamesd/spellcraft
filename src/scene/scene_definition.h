@@ -54,6 +54,7 @@ enum entity_type_id {
     ENTITY_TYPE_cut_rope,
     ENTITY_TYPE_rune_upgrade,
     ENTITY_TYPE_boss_door,
+    ENTITY_TYPE_generic_actor,
     // type enum insert point
     
     ENTITY_TYPE_count,
@@ -336,6 +337,7 @@ enum npc_type {
     NPC_TYPE_SUBJECT,
     NPC_TYPE_MENTOR,
     NPC_TYPE_JELLY_KING,
+    NPC_TYPE_GENERIC,
 };
 
 enum interaction_type {
@@ -486,6 +488,13 @@ struct boss_door_definition {
     room_id room_b;
     boolean_variable unlocked;
     scene_entry_point on_interact;
+};
+
+struct generic_actor_definition {
+    struct Vector3 position;
+    struct Vector2 rotation;
+    mesh_location mesh;
+    collider_shape_t collider;
 };
 
 // definition insert point

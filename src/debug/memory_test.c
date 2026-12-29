@@ -41,7 +41,7 @@ static void test_check_for_leak(struct test_context* t, const char* name, memory
 
 static void scenario_tmesh_load_filename() {
     tmesh_t mesh;
-    tmesh_load_filename(&mesh, "rom:/meshes/characters/apprentice.tmesh");
+    tmesh_load_filename(&mesh, "rom:/meshes/characters/apprentice.tmesh", TMESH_LOAD_FULL);
     tmesh_release(&mesh);
 }
 

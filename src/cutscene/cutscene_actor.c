@@ -42,8 +42,6 @@ void cutscene_actor_init(
     struct cutscene_actor_def* def,
     entity_id entity_id,
     struct TransformSingleAxis* transform,
-    enum npc_type npc_type, 
-    int index, 
     struct armature* armature, 
     char* animations_path
 ) {

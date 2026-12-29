@@ -54,8 +54,6 @@ void npc_init(struct npc* npc, struct npc_definition* definiton, entity_id id) {
         &information->actor,
         id,
         &npc->cutscene_actor.transform, 
-        definiton->npc_type, 
-        0, 
         &npc->renderable.mesh_render.armature, 
         information->animations
     );

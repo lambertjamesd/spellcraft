@@ -1858,8 +1858,6 @@ void player_init(struct player* player, struct player_definition* definition) {
         &player_actor_def,
         ENTITY_ID_PLAYER,
         &transform,
-        NPC_TYPE_PLAYER,
-        0,
         &player->renderable.mesh_render.armature,
         "rom:/meshes/characters/apprentice.anim"
     );

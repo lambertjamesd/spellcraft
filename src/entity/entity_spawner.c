@@ -36,6 +36,7 @@
 #include "../entities/cut_rope.h"
 #include "../entities/rune_upgrade.h"
 #include "../entities/boss_door.h"
+#include "../entities/generic_actor.h"
 // include_list insert point
 
 #include "../puzzle/bool_and_logic.h"
@@ -111,6 +112,7 @@ static struct entity_definition scene_entity_definitions[ENTITY_TYPE_count] = {
     ENTITY_DEFINITION(cut_rope),
     ENTITY_DEFINITION(rune_upgrade),
     ENTITY_DEFINITION(boss_door),
+    ENTITY_DEFINITION(generic_actor),
     // scene_entity_definitions insert point
 };
 

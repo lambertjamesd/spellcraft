@@ -17,7 +17,7 @@ char* filename_find_ext(char* filename) {
     char* end = filename + strlen(filename);
     char* curr = end;
 
-    while (curr >= filename) {
+    while (curr > filename) {
         --curr;
 
         if (*curr == '.') {
@@ -30,4 +30,9 @@ char* filename_find_ext(char* filename) {
     }
 
     return end;
+}
+
+void filename_replace_ext(char* output, const char* input, const char* ext) {
+    strcpy(output, input);
+    strcpy(filename_find_ext(output), ext);
 }

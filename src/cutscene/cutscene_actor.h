@@ -59,7 +59,7 @@ typedef struct cutscene_actor cutscene_actor_t;
 void cutscene_actor_common_init();
 void cutscene_actor_common_destroy();
 
-void cutscene_actor_init(struct cutscene_actor* actor, struct cutscene_actor_def* def, entity_id entity_id, struct TransformSingleAxis* transform, enum npc_type npc_type, int index, struct armature* armature, char* animations_path);
+void cutscene_actor_init(struct cutscene_actor* actor, struct cutscene_actor_def* def, entity_id entity_id, struct TransformSingleAxis* transform, struct armature* armature, char* animations_path);
 
 void cutscene_actor_destroy(struct cutscene_actor* actor);
 void cutscene_actor_reset();
