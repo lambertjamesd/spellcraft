@@ -6,6 +6,7 @@
 #include "../collision/collision_scene.h"
 #include "../entity/health.h"
 #include "../time/time.h"
+#include "../audio/audio.h"
 #include "assets.h"
 
 #define MAX_SWING_ANIM_COUNT    3
@@ -104,6 +105,19 @@ void elemental_sword_render(void* data, struct render_batch* batch) {
     render_batch_add_tmesh(batch, sword->mesh, mtxfp, NULL, NULL, NULL);
 }
 
+void element_sword_check_sound(struct elemental_sword* elemental_sword) {
+    if (elemental_sword->attack_index == elemental_sword->sound_index) {
+        return;
+    }
+
+    if (elemental_sword->swing_sound) {
+        audio_stop(elemental_sword->swing_sound);
+    }
+
+    elemental_sword->swing_sound = audio_play_3d(spell_assets_get()->fire_sword_sound[elemental_sword->attack_index], 1.0f, &elemental_sword->data_source->position, NULL, 1.0f, 1);
+    elemental_sword->sound_index = elemental_sword->attack_index;
+}
+
 void elemental_sword_init(struct elemental_sword* elemental_sword, struct spell_data_source* source, struct spell_event_options event_options, enum element_type element_type) {
     entity_id entity_id = entity_id_new();
     elemental_sword->data_source = spell_data_source_retain(source);
@@ -142,6 +156,8 @@ void elemental_sword_init(struct elemental_sword* elemental_sword, struct spell_
     elemental_sword->power_ratio = 0.0f;
     elemental_sword->animation_time = 0.0f;
     elemental_sword->did_recast = false;
+    elemental_sword->swing_sound = 0;
+    elemental_sword->sound_index = 3;
 }
 
 void elemental_sword_destroy(struct elemental_sword* elemental_sword) {
@@ -182,6 +198,7 @@ bool elemental_sword_update(struct elemental_sword* elemental_sword, struct spel
 
             elemental_sword->has_animation = spell_data_source_request_animation(elemental_sword->data_source, elemental_sword->definition->animation + elemental_sword->attack_index, true);
             elemental_sword->did_recast = false;
+            is_attacking = false;
         }
     } else {
         is_active = elemental_sword->animation_time < elemental_sword->definition->free_swing_time;
@@ -221,6 +238,8 @@ bool elemental_sword_update(struct elemental_sword* elemental_sword, struct spel
             &damage_source, 
             &elemental_sword->damaged_set
         );
+        
+        element_sword_check_sound(elemental_sword);
     }
 
     if (!is_active) {

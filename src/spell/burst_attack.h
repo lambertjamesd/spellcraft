@@ -11,11 +11,13 @@
 #include "../render/animator.h"
 #include "../render/animation_clip.h"
 #include "../entity/damage.h"
+#include "../audio/audio.h"
 
 struct burst_attack_definition {
     const char* mesh_name;
     const char* animation_file;
     const char* animation;
+    const char* sound;
     dynamic_object_type_t collider;
     spell_animation_t player_anim;
     damage_source_t damage_source;
@@ -42,6 +44,8 @@ struct burst_attack {
     burst_attack_definition_t* def;
     bool has_spell;
     uint8_t spell_phase;
+    audio_id audio_id;
+    wav64_t* sound;
     struct damaged_set damaged_set;
     damage_source_t damage_source;
 };

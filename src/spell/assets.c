@@ -3,6 +3,7 @@
 #include "../resource/tmesh_cache.h"
 #include "../resource/material_cache.h"
 #include "../resource/animation_cache.h"
+#include "../resource/wav_cache.h"
 
 static struct spell_assets assets;
 
@@ -34,6 +35,10 @@ void spell_assets_init() {
 
     // material_cache_release() never called
     assets.shock_material = material_cache_load("rom:/materials/objects/shock.mat");
+
+    assets.fire_sword_sound[0] = wav_cache_load("rom:/sounds/spells/fire_sword_0.wav64");
+    assets.fire_sword_sound[1] = wav_cache_load("rom:/sounds/spells/fire_sword_1.wav64");
+    assets.fire_sword_sound[2] = wav_cache_load("rom:/sounds/spells/fire_sword_2.wav64");
 
     // tmesh_cache_release() never called
     assets.fire_around_mesh = tmesh_cache_load("rom:/meshes/spell/fire_sphere.tmesh");

@@ -804,6 +804,7 @@ void player_check_for_animation_request(struct player* player, struct spell_data
         spell_data_source_t* source = &player->player_spell_sources[4];
 
         source->flags.cast_state = SPELL_CAST_STATE_INACTIVE;
+        source->flags.can_recast = false;
         source->flags.animator_attack = false;
     }
 }

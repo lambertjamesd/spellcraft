@@ -45,6 +45,10 @@ struct door_base {
     armature_t lock_armatrue;
     animator_t lock_animator;
     animation_set_t* lock_animation_set;
+
+    wav64_t* interact_sound;
+    wav64_t* open_sound;
+
     bool is_unlocking;
 };
 
@@ -59,7 +63,15 @@ struct door_base_definition {
 
 typedef struct door_base_definition door_base_definition_t;
 
-void door_base_init(door_base_t* door, door_base_definition_t* definition, entity_id id, const char* mesh_filename);
+struct door_base_type {
+    const char* mesh_filename;
+    const char* interact_sound;
+    const char* open_sound;
+};
+
+typedef struct door_base_type door_base_type_t;
+
+void door_base_init(door_base_t* door, door_base_definition_t* definition, entity_id id, door_base_type_t* type);
 void door_base_destroy(door_base_t* door);
 
 void door_base_update(door_base_t* door);

@@ -216,7 +216,7 @@ audio_id audio_play_3d(wav64_t* wav, float volume, struct Vector3* pos, struct V
     sound->is_paused = false;
     sound->wav = wav;
     sound->position = *pos;
-    sound->velocity = *vel;
+    sound->velocity = vel ? *vel : gZeroVec;
     sound->volume = volume;
     sound->frequency = pitch_shift * wav->wave.frequency;
 

@@ -9,6 +9,12 @@ static door_lock_definition_t magic_lock = {
     .interact_blocker = NULL,
 };
 
+static door_base_type_t door_type = {
+    .mesh_filename = "rom:/meshes/objects/doors/door.tmesh",
+    .interact_sound = "rom:/sounds/objects/door/door_impact.wav64",
+    .open_sound = "rom:/sounds/objects/door/door_slide.wav64",
+};
+
 #define GEM_3_COUNT     3
 
 bool door_gem_3_lock_interact(struct interactable* interactable, entity_id from) {
@@ -82,7 +88,7 @@ void door_update(void* data) {
 }
 
 void door_init(struct door* door, struct door_definition* definition, entity_id id) {
-    door_base_init(&door->door_base, (door_base_definition_t*)definition, id, "rom:/meshes/objects/doors/door.tmesh");
+    door_base_init(&door->door_base, (door_base_definition_t*)definition, id, &door_type);
     door->unlocked = definition->unlocked;
     door->key_lock_3 = definition->key_lock_3;
     update_add(door, door_update, UPDATE_PRIORITY_EFFECTS, UPDATE_LAYER_WORLD | UPDATE_LAYER_CUTSCENE);

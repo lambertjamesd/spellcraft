@@ -3,6 +3,7 @@
 #include "../render/render_scene.h"
 #include "../collision/collision_scene.h"
 #include "../resource/animation_cache.h"
+#include "../resource/wav_cache.h"
 #include "../collision/shapes/cylinder.h"
 #include "../time/time.h"
 #include "../entity/health.h"
@@ -11,6 +12,7 @@ burst_attack_definition_t burst_attack_ground_fire = {
     .mesh_name = "rom:/meshes/spell/groundfire.tmesh",
     .animation_file = "rom:/meshes/spell/groundfire.anim",
     .animation = "attack",
+    .sound = "rom:/sounds/spells/flame_burst.wav64",
     .player_anim = SPELL_ANIMATION_CAST_GROUND,
 
     .collider = {
@@ -69,6 +71,9 @@ void burst_attack_create_spell(burst_attack_t* burst_attack, float scale) {
     burst_attack->collider.trigger_type = TRIGGER_TYPE_OVERLAP;
 
     collision_scene_add(&burst_attack->collider);
+
+    burst_attack->sound = wav_cache_load(burst_attack->def->sound);
+    burst_attack->audio_id = audio_play_3d(burst_attack->sound, 1.0f, &burst_attack->transform.position, NULL, 1.0f, 1);
 }
 
 void burst_attack_destroy_spell(burst_attack_t* burst_attack) {
@@ -93,6 +98,7 @@ void burst_attack_init(burst_attack_t* burst_attack, spell_data_source_t* source
     burst_attack->data_source = spell_data_source_retain(source);
     burst_attack->has_spell = false;
     burst_attack->spell_phase = SPELL_BURST_PHASE_START;
+    burst_attack->audio_id = 0;
     
     damaged_set_reset(&burst_attack->damaged_set);
 
@@ -145,5 +151,5 @@ bool burst_attack_update(burst_attack_t* burst_attack, spell_sources_t* spell_so
         }
     }
 
-    return burst_attack->has_spell || burst_attack->spell_phase != SPELL_BURST_PHASE_END;
+    return burst_attack->has_spell || burst_attack->spell_phase != SPELL_BURST_PHASE_END || audio_is_playing(burst_attack->audio_id);
 }

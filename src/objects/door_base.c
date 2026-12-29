@@ -9,6 +9,8 @@
 #include "../cutscene/expression_evaluate.h"
 #include "../scene/scene.h"
 #include "../resource/tmesh_cache.h"
+#include "../resource/wav_cache.h"
+#include "../audio/audio.h"
 
 #define BEHIND_PLAYER_OFFSET        0.5f
 #define DOOR_EXIT_SPACING           1.5f
@@ -80,12 +82,23 @@ bool door_is_next_room_loaded(door_base_t* door) {
 
 bool door_cutscene_wait(void* data) {
     door_base_t* door = (door_base_t*)data;
-    return door_is_next_room_loaded(door);
+    bool result = door_is_next_room_loaded(door);
+
+    if (result && door->open_sound) {
+        audio_play_3d(door->open_sound, 1.0f, &door->transform.position, NULL, 1.0f, 1);
+    }
+
+    return result;
 }
 
 void door_cutscene_close(void* data) {
     door_base_t* door = (door_base_t*)data;
     animator_run_clip(&door->animator, door->animations.close, 0.0f, false);
+    
+    if (door->open_sound) {
+        audio_play_3d(door->open_sound, 1.0f, &door->transform.position, NULL, 1.0f, 1);
+    }
+
     door->next_room = door->preview_room;
     door->collider.collision_layers = COLLISION_LAYERS;
 }
@@ -105,6 +118,10 @@ void door_base_interact(struct interactable* interactable, entity_id from) {
     
     if (door->interact_blocker && !door->interact_blocker(interactable, from)) {
         return;
+    }
+
+    if (door->interact_sound) {
+        audio_play_3d(door->interact_sound, 1.0f, &door->transform.position, NULL, 1.0f, 1);
     }
 
     room_id other_room = scene_is_showing_room(current_scene, door->room_a) ? door->room_b : door->room_a;
@@ -211,14 +228,14 @@ void door_base_update(door_base_t* door) {
     }
 }
 
-void door_base_init(door_base_t* door, door_base_definition_t* definition, entity_id id, const char* mesh_filename) {
+void door_base_init(door_base_t* door, door_base_definition_t* definition, entity_id id, door_base_type_t* type) {
     transformSaInit(&door->transform, &definition->position, &definition->rotation, 1.0f);
     door->room_a = definition->room_a;
     door->room_b = definition->room_b;
     door->next_room = ROOM_NONE;
     door->preview_room = ROOM_NONE;
 
-    renderable_single_axis_init(&door->renderable, &door->transform, mesh_filename);
+    renderable_single_axis_init(&door->renderable, &door->transform, type->mesh_filename);
     renderable_set_animator(&door->renderable, &door->animator);
     render_scene_add(&door->transform.position, 2.4f, door_base_render, door);
 
@@ -248,6 +265,9 @@ void door_base_init(door_base_t* door, door_base_definition_t* definition, entit
     door->animations.open = animation_set_find_clip(door->animation_set, "open");
     door->animations.close = animation_set_find_clip(door->animation_set, "close");
 
+    door->interact_sound = type->interact_sound ? wav_cache_load(type->interact_sound) : NULL;
+    door->open_sound = type->open_sound ? wav_cache_load(type->open_sound) : NULL;
+
     animator_init(&door->animator, door->renderable.mesh_render.armature.definition);
     animator_run_clip(&door->animator, door->animations.close, animation_clip_get_duration(door->animations.close), false);
 }
@@ -262,6 +282,9 @@ void door_base_destroy(door_base_t* door) {
     }
 
     door_base_destroy_lock(door);
+
+    wav_cache_release(door->interact_sound);
+    wav_cache_release(door->open_sound);
 }
 
 void door_base_lock(door_base_t* door, door_lock_definition_t* lock_definition) {

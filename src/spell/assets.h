@@ -19,6 +19,8 @@ struct spell_assets {
     material_pair_t* ice_material;
     material_pair_t* shock_material;
 
+    wav64_t* fire_sword_sound[3];
+
     struct tmesh* fire_around_mesh;
     struct tmesh* fire_sweep_mesh;
     struct tmesh* fire_push_mesh;

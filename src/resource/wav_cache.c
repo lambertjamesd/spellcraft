@@ -24,6 +24,10 @@ wav64_t* wav_cache_load(const char* filename) {
 }
 
 void wav_cache_release(wav64_t* wav) {
+    if (!wav) {
+        return;
+    }
+
     resource_cache_free(&wav_resource_cache, wav);
 }
 

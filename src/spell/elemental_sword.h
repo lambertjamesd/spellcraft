@@ -7,6 +7,7 @@
 #include "../effects/sword_trail.h"
 #include "../collision/dynamic_object.h"
 #include "../entity/damage.h"
+#include "../audio/audio.h"
 
 #include "../math/transform_single_axis.h"
 
@@ -35,7 +36,10 @@ struct elemental_sword {
     uint16_t needs_mana_check: 1;
     uint16_t has_animation: 1;
     uint16_t attack_index: 2;
+    uint16_t sound_index: 2;
     uint16_t did_recast: 1;
+
+    audio_id swing_sound;
     
     float power_ratio;
     float animation_time;

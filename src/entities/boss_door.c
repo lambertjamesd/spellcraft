@@ -4,6 +4,12 @@
 #include "../cutscene/expression_evaluate.h"
 #include "../scene/scene.h"
 
+static door_base_type_t boss_door_type = {
+    .mesh_filename = "rom:/meshes/objects/doors/door.tmesh",
+    .interact_sound = "rom:/sounds/objects/door/door_impact.wav64",
+    .open_sound = "rom:/sounds/objects/door/door_slide.wav64",
+};
+
 bool boss_door_interact(interactable_t* interactable, entity_id from) {
     boss_door_t* door = (boss_door_t*)interactable->data;
 
@@ -33,7 +39,7 @@ void boss_door_update(void* data) {
 }
     
 void boss_door_init(boss_door_t* door, struct boss_door_definition* definition, entity_id entity_id) {
-    door_base_init(&door->door_base, (door_base_definition_t*)definition, entity_id, "rom:/meshes/objects/doors/door.tmesh");
+    door_base_init(&door->door_base, (door_base_definition_t*)definition, entity_id, &boss_door_type);
     door->is_unlocked = definition->unlocked;
     door->on_interact = definition->on_interact;
     update_add(door, boss_door_update, UPDATE_PRIORITY_EFFECTS, UPDATE_LAYER_WORLD | UPDATE_LAYER_CUTSCENE);
