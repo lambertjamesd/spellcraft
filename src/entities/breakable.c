@@ -3,11 +3,13 @@
 #include "../collision/shapes/cylinder.h"
 #include "../entity/entity_spawner.h"
 #include "../math/mathf.h"
+#include "../resource/wav_cache.h"
 
 struct breakable_type_def {
     const char* mesh_name;
     const char* break_mesh;
     const char* break_animations;
+    const char* break_sound;
     float health;
     dynamic_object_type_t collider;
     uint8_t weight;
@@ -26,6 +28,7 @@ static breakable_type_def_t breakable_definitions[BREAKABLE_TYPE_COUNT] = {
         .mesh_name = "rom:/meshes/breakables/fire_pot_med.tmesh",
         .break_mesh = "rom:/meshes/breakables/fire_pot_med_break.tmesh",
         .break_animations = "rom:/meshes/breakables/fire_pot_med_break.anim",
+        .break_sound = "rom:/sounds/objects/pot_break.wav64",
 
         .health = 10.0f,
 
@@ -67,8 +70,6 @@ void breakable_launch_shards(breakable_t* breakable) {
     breakable->shard_count = shard_count;
     breakable->shards = malloc(sizeof(breakable_shard_t) * shard_count);
 
-    uint8_t shard_index = 0;
-
     breakable_shard_t* shard = breakable->shards;
 
     for (int i = 0; i < def->bone_count; i += 1) {
@@ -102,7 +103,9 @@ void breakable_update(void* data) {
 
     if (breakable->is_breaking) {
         if (breakable->break_timer <= 0.0f) {
-            entity_despawn(breakable->collider.entity_id);
+            if (!audio_is_playing(breakable->audio_id)) {
+                entity_despawn(breakable->collider.entity_id);
+            }
         } else {
             breakable->break_timer -= fixed_time_step;
 
@@ -125,6 +128,15 @@ void breakable_update(void* data) {
             if (breakable->break_effect_mesh) {                
                 renderable_set_mesh_direct(&breakable->renderable, breakable->break_effect_mesh);
                 breakable->break_timer = SHARD_FLY_TIME;
+                breakable->audio_id = breakable->break_sound ? 
+                    audio_play_3d(
+                        breakable->break_sound, 
+                        1.0f, 
+                        &breakable->transform.position, 
+                        NULL, 
+                        randomInRangef(0.8f, 1.2f), 
+                        1
+                    ) : 0;
                 breakable_launch_shards(breakable);
                 dynamic_object_wake(&breakable->collider);
             }
@@ -163,6 +175,8 @@ void breakable_init(breakable_t* breakable, struct breakable_definition* definit
     breakable->is_breaking = false;
     breakable->shards = NULL;
     breakable->break_timer = 0.0f;
+    breakable->break_sound = breakable_def ? wav_cache_load(breakable_def->break_sound) : NULL;
+    breakable->audio_id = 0;
 
     interactable_init(&breakable->interactable, entity_id, breakable_def->can_pickup ? INTERACT_TYPE_PICKUP : INTERACTION_NONE, NULL, NULL);
 }
@@ -188,6 +202,10 @@ void breakable_destroy(breakable_t* breakable, struct breakable_definition* defi
     if (breakable->shards) {
         free(breakable->shards);
         breakable->shards = NULL;
+    }
+
+    if (breakable->break_sound) {
+        wav_cache_release(breakable->break_sound);
     }
 }
 

@@ -6,6 +6,7 @@
 #include "../scene/scene_definition.h"
 #include "entity_deps.h"
 #include "../effects/mesh_animation.h"
+#include "../audio/audio.h"
 
 typedef struct {
     transform_t* transform;
@@ -25,6 +26,8 @@ struct breakable {
     tmesh_t* break_effect_mesh;
     animation_set_t* break_animations;
     breakable_shard_t* shards;
+    wav64_t* break_sound;
+    audio_id audio_id;
     uint8_t shard_count;
     bool is_breaking;
     float break_timer;

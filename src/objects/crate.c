@@ -7,6 +7,13 @@
 #include "../entity/entity_spawner.h"
 #include "../scene/scene.h"
 #include "line_mesh.h"
+#include "../resource/wav_cache.h"
+
+static wav64_t* slide_sound;
+static wav64_t* impact_sound;
+
+#define SLIDE_SOUND_THRESHOLD 0.1f
+#define IMPACT_SOUND_TRESHOLD 0.5f
 
 static struct dynamic_object_type crate_collision_type = {
     .minkowsi_sum = box_minkowski_sum,
@@ -47,7 +54,43 @@ void create_snap_to_path(struct crate* crate) {
 }
 
 void crate_update(struct crate* crate) {
+    vector3_t last_vel = crate->dynamic_object.velocity;
+
     create_snap_to_path(crate);
+
+    float prev_horz_mag = vector3MagSqrd2D(&last_vel);
+    float horz_mag = vector3MagSqrd2D(&crate->dynamic_object.velocity);
+
+    if (horz_mag > SLIDE_SOUND_THRESHOLD) {
+        if (!crate->slide_sound) {
+            crate->slide_sound = audio_play_3d(
+                slide_sound,
+                1.0f,
+                &crate->transform.position,
+                &crate->dynamic_object.velocity,
+                5.0f,
+                1
+            );
+        } else {
+            audio_update_position(crate->slide_sound, &crate->transform.position, &crate->dynamic_object.velocity);
+        }
+    } else {
+        if (crate->slide_sound) {
+            audio_stop(crate->slide_sound);
+            crate->slide_sound = 0;
+        }
+
+        if (prev_horz_mag > IMPACT_SOUND_TRESHOLD) {
+            audio_play_3d(
+                impact_sound,
+                1.0f,
+                &crate->transform.position,
+                &crate->dynamic_object.velocity,
+                25.0f,
+                1
+            );
+        }
+    }
 }
 
 void crate_init(struct crate* crate, struct crate_definition* definition, entity_id id) {
@@ -74,6 +117,7 @@ void crate_init(struct crate* crate, struct crate_definition* definition, entity
     crate->line_path_spawner = definition->line_mesh;
     crate->line_path_id = 0;
     crate->current_edge = NO_EDGE;
+    crate->slide_sound = 0;
 }
 
 void crate_destroy(struct crate* crate) {
@@ -81,12 +125,18 @@ void crate_destroy(struct crate* crate) {
     renderable_destroy(&crate->renderable);
     collision_scene_remove(&crate->dynamic_object);
     update_remove(crate);
+
+    if (crate->slide_sound) {
+        audio_stop(crate->slide_sound);
+    }
 }
 
 void crate_common_init() {
-
+    slide_sound = wav_cache_load("rom:/sounds/objects/crate_slide.wav64");
+    impact_sound = wav_cache_load("rom:/sounds/objects/crate_impact.wav64");
 }
 
 void crate_common_destroy() {
-
+    wav_cache_release(slide_sound);
+    wav_cache_release(impact_sound);
 }
