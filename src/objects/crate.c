@@ -12,6 +12,22 @@
 static wav64_t* slide_sound;
 static wav64_t* impact_sound;
 
+static audio_3d_args_t slide_sound_args = {
+    .max_volume = 0.4f,
+    .min_range = 5.0f,
+    .decade_distance = 30.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
+static audio_3d_args_t impact_sound_args = {
+    .max_volume = 1.0f,
+    .min_range = 20.0f,
+    .decade_distance = 50.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
 #define SLIDE_SOUND_THRESHOLD 0.1f
 #define IMPACT_SOUND_TRESHOLD 0.5f
 
@@ -65,11 +81,9 @@ void crate_update(struct crate* crate) {
         if (!crate->slide_sound) {
             crate->slide_sound = audio_play_3d(
                 slide_sound,
-                1.0f,
                 &crate->transform.position,
                 &crate->dynamic_object.velocity,
-                5.0f,
-                1
+                &slide_sound_args
             );
         } else {
             audio_update_position(crate->slide_sound, &crate->transform.position, &crate->dynamic_object.velocity);
@@ -83,11 +97,9 @@ void crate_update(struct crate* crate) {
         if (prev_horz_mag > IMPACT_SOUND_TRESHOLD) {
             audio_play_3d(
                 impact_sound,
-                1.0f,
                 &crate->transform.position,
                 &crate->dynamic_object.velocity,
-                25.0f,
-                1
+                &impact_sound_args
             );
         }
     }

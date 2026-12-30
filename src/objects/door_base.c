@@ -26,6 +26,14 @@ static struct dynamic_object_type door_collision = {
     .center = { 0.0f, 2.0f, 0.0f },
 };
 
+static audio_3d_args_t door_sound_args = {
+    .max_volume = 1.0f,
+    .min_range = 20.0f,
+    .decade_distance = 30.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
 void door_base_destroy_lock(door_base_t* door) {
     door->interact_blocker = NULL;
     
@@ -85,7 +93,7 @@ bool door_cutscene_wait(void* data) {
     bool result = door_is_next_room_loaded(door);
 
     if (result && door->open_sound) {
-        audio_play_3d(door->open_sound, 1.0f, &door->transform.position, NULL, 1.0f, 1);
+        audio_play_3d(door->open_sound, &door->transform.position, NULL, &door_sound_args);
     }
 
     return result;
@@ -96,7 +104,7 @@ void door_cutscene_close(void* data) {
     animator_run_clip(&door->animator, door->animations.close, 0.0f, false);
     
     if (door->open_sound) {
-        audio_play_3d(door->open_sound, 1.0f, &door->transform.position, NULL, 1.0f, 1);
+        audio_play_3d(door->open_sound, &door->transform.position, NULL, &door_sound_args);
     }
 
     door->next_room = door->preview_room;
@@ -121,7 +129,7 @@ void door_base_interact(struct interactable* interactable, entity_id from) {
     }
 
     if (door->interact_sound) {
-        audio_play_3d(door->interact_sound, 1.0f, &door->transform.position, NULL, 1.0f, 1);
+        audio_play_3d(door->interact_sound, &door->transform.position, NULL, &door_sound_args);
     }
 
     room_id other_room = scene_is_showing_room(current_scene, door->room_a) ? door->room_b : door->room_a;

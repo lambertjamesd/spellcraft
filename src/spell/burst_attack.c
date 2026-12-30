@@ -31,6 +31,14 @@ burst_attack_definition_t burst_attack_ground_fire = {
     .anim_trigger = false,
 };
 
+static audio_3d_args_t burst_sound_args = {
+    .max_volume = 1.0f,
+    .min_range = 20.0f,
+    .decade_distance = 30.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
 void burst_attack_create_spell(burst_attack_t* burst_attack, float scale) {
     if (burst_attack->has_spell) {
         return;
@@ -73,7 +81,7 @@ void burst_attack_create_spell(burst_attack_t* burst_attack, float scale) {
     collision_scene_add(&burst_attack->collider);
 
     burst_attack->sound = wav_cache_load(burst_attack->def->sound);
-    burst_attack->audio_id = audio_play_3d(burst_attack->sound, 1.0f, &burst_attack->transform.position, NULL, 1.0f, 1);
+    burst_attack->audio_id = audio_play_3d(burst_attack->sound, &burst_attack->transform.position, NULL, &burst_sound_args);
 }
 
 void burst_attack_destroy_spell(burst_attack_t* burst_attack) {

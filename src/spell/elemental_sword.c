@@ -83,6 +83,14 @@ static struct elemental_sword_definition spin_definitions[] = {
     },
 };
 
+static audio_3d_args_t sword_sound_args = {
+    .max_volume = 1.0f,
+    .min_range = 20.0f,
+    .decade_distance = 30.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
 void elemental_sword_render(void* data, struct render_batch* batch) {
     struct elemental_sword* sword = (struct elemental_sword*)data;
 
@@ -114,7 +122,7 @@ void element_sword_check_sound(struct elemental_sword* elemental_sword) {
         audio_stop(elemental_sword->swing_sound);
     }
 
-    elemental_sword->swing_sound = audio_play_3d(spell_assets_get()->fire_sword_sound[elemental_sword->attack_index], 1.0f, &elemental_sword->data_source->position, NULL, 1.0f, 1);
+    elemental_sword->swing_sound = audio_play_3d(spell_assets_get()->fire_sword_sound[elemental_sword->attack_index], &elemental_sword->data_source->position, NULL, &sword_sound_args);
     elemental_sword->sound_index = elemental_sword->attack_index;
 }
 

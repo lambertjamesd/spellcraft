@@ -6,7 +6,6 @@
 
 #define MAX_ACTIVE_SOUNDS       16
 #define SPEED_OF_SOUND          343
-#define FULL_VOLUME_DISTANCE    3.0f
 #define OUTPUT_SAMPLE_RATE      44100
 
 #define BUFFERS_PER_SECOND      25
@@ -16,6 +15,8 @@
 
 #define TOTAL_AUDIO_BUFFERS     (ACTUAL_BUFFER_DELAY)
 
+#define DECADE_DISTANCE_REF     (3.1622776601683793319988935444327f - 1.0f)
+
 struct active_sound {
     wav64_t* wav;
     bool is_3d;
@@ -23,6 +24,8 @@ struct active_sound {
     int16_t priority;
     float volume;
     float frequency;
+    float min_range;
+    float falloff;
     struct Vector3 position;
     struct Vector3 velocity;
 };
@@ -139,7 +142,14 @@ void audio_process_3d(active_sound_t* sound, int channel) {
         return;
     }
 
-    float volume = (FULL_VOLUME_DISTANCE * FULL_VOLUME_DISTANCE) * sound->volume / mag_sqrd;
+    float volume = sound->volume;
+
+    if (mag_sqrd > sound->min_range * sound->min_range) {
+        float mag = sqrtf(mag_sqrd);
+
+        float ref_distance = (mag - sound->min_range) * sound->falloff + 1.0f;
+        volume = volume / (ref_distance * ref_distance);
+    }
 
     if (volume < 0.0001f) {
         mixer_ch_set_vol(channel, 0.0f, 0.0f);
@@ -198,10 +208,10 @@ audio_id audio_play_2d(wav64_t* wav, float volume, float pan, float pitch_shift,
     return audio_id;
 }
 
-audio_id audio_play_3d(wav64_t* wav, float volume, struct Vector3* pos, struct Vector3* vel, float pitch_shift, int16_t priority) {
+audio_id audio_play_3d(wav64_t* wav, struct Vector3* pos, struct Vector3* vel, audio_3d_args_t* args) {
     assert(wav->wave.channels == 1);
 
-    audio_id audio_id = audio_find_available_sound(priority);
+    audio_id audio_id = audio_find_available_sound(args->priority);
 
     if (!audio_id) {
         return 0;
@@ -211,14 +221,16 @@ audio_id audio_play_3d(wav64_t* wav, float volume, struct Vector3* pos, struct V
     active_sound_ids[channel] = audio_id;
 
     active_sound_t* sound = &active_sounds[channel];
-    sound->priority = priority;
+    sound->priority = args->priority;
     sound->is_3d = true;
     sound->is_paused = false;
     sound->wav = wav;
     sound->position = *pos;
     sound->velocity = vel ? *vel : gZeroVec;
-    sound->volume = volume;
-    sound->frequency = pitch_shift * wav->wave.frequency;
+    sound->volume = args->max_volume;
+    sound->min_range = args->min_range * args->min_range;
+    sound->falloff = DECADE_DISTANCE_REF / args->decade_distance;
+    sound->frequency = args->pitch_shift * wav->wave.frequency;
 
     mixer_ch_play(channel, &wav->wave);
     audio_process_3d(sound, channel);

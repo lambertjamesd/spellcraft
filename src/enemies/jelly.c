@@ -83,6 +83,22 @@ static struct damage_source damage_source = {
     .type = DAMAGE_TYPE_BASH,
 };
 
+static audio_3d_args_t jump_sound_args = {
+    .max_volume = 1.0f,
+    .min_range = 20.0f,
+    .decade_distance = 30.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
+static audio_3d_args_t land_sound_args = {
+    .max_volume = 0.5f,
+    .min_range = 10.0f,
+    .decade_distance = 30.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
 void jelly_freeze(struct jelly* jelly) {
     jelly->is_frozen = 1;
     jelly->freeze_timer = 0.0f;
@@ -209,7 +225,8 @@ void jelly_update_target(struct jelly* jelly, struct Vector3* jump_target, bool 
         jelly->is_jumping = 1;
         jelly->is_attacking = 1;
         
-        audio_play_3d(jump_sound, 1.0f, &jelly->transform.position, &gZeroVec, randomInRangef(0.9f, 1.1f), 0);
+        jump_sound_args.pitch_shift = randomInRangef(0.9f, 1.1f);
+        audio_play_3d(jump_sound, &jelly->transform.position, &gZeroVec, &jump_sound_args);
     } else {
         jelly->jump_timer += fixed_time_step;
     }
@@ -359,7 +376,8 @@ void jelly_update(void* data) {
         }
 
         if (is_grounded && !jelly->was_grounded) {
-            audio_play_3d(jump_sound, 0.5f, &jelly->transform.position, &gZeroVec, randomInRangef(0.4f, 0.6f), 0);
+            land_sound_args.pitch_shift = randomInRangef(0.4f, 0.6f);
+            audio_play_3d(jump_sound, &jelly->transform.position, &gZeroVec, &land_sound_args);
 
             if (jelly->is_electified) {
                 jelly_electric_explosion(jelly);

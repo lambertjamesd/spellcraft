@@ -44,6 +44,15 @@ static breakable_type_def_t breakable_definitions[BREAKABLE_TYPE_COUNT] = {
     }
 };
 
+
+static audio_3d_args_t break_sound_args = {
+    .max_volume = 0.25f,
+    .min_range = 10.0f,
+    .decade_distance = 10.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
 void breakable_shard_update(breakable_shard_t* shard, float scale_lerp) {
     vector3AddScaled(&shard->transform->position, &shard->velocity, fixed_time_step, &shard->transform->position);
     quatApplyAngularVelocity(&shard->transform->rotation, &shard->angular_velocity, fixed_time_step, &shard->transform->rotation);
@@ -128,14 +137,13 @@ void breakable_update(void* data) {
             if (breakable->break_effect_mesh) {                
                 renderable_set_mesh_direct(&breakable->renderable, breakable->break_effect_mesh);
                 breakable->break_timer = SHARD_FLY_TIME;
+                break_sound_args.pitch_shift = randomInRangef(0.8f, 1.2f);
                 breakable->audio_id = breakable->break_sound ? 
                     audio_play_3d(
                         breakable->break_sound, 
-                        1.0f, 
                         &breakable->transform.position, 
                         NULL, 
-                        randomInRangef(0.8f, 1.2f), 
-                        1
+                        &break_sound_args
                     ) : 0;
                 breakable_launch_shards(breakable);
                 dynamic_object_wake(&breakable->collider);

@@ -1,4 +1,5 @@
 #ifndef __AUDIO_AUDIO_H__
+#define __AUDIO_AUDIO_H__
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -7,11 +8,21 @@
 
 typedef uint16_t audio_id;
 
+struct audio_3d_args {
+    float max_volume;
+    float min_range;
+    float decade_distance;
+    float pitch_shift;
+    int16_t priority;
+};
+
+typedef struct audio_3d_args audio_3d_args_t;
+
 void audio_player_init();
 void audio_player_update();
 
 audio_id audio_play_2d(wav64_t* wav, float volume, float pan, float pitch_shift, int16_t priority);
-audio_id audio_play_3d(wav64_t* wav, float volume, struct Vector3* pos, struct Vector3* vel, float pitch_shift, int16_t priority);
+audio_id audio_play_3d(wav64_t* wav, struct Vector3* pos, struct Vector3* vel, audio_3d_args_t* args);
 bool audio_is_playing(audio_id id);
 
 void audio_stop(audio_id id);

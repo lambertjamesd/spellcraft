@@ -19,6 +19,14 @@ enum cutscene_actor_sounds {
     CA_SOUND_COUNT,
 };
 
+static audio_3d_args_t step_sound_args = {
+    .max_volume = 0.1f,
+    .min_range = 10.0f,
+    .decade_distance = 10.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
 static const char* common_sound_effect_names[CA_SOUND_COUNT] = {
     [CA_SOUND_STEP_0] = "rom:/sounds/characters/footstep_stone_0.wav64"  
 };
@@ -118,7 +126,8 @@ bool cutscene_actor_is_moving(struct cutscene_actor* actor) {
 
 void cutscene_actor_check_anim_events(struct cutscene_actor* actor) {
     if (actor->animator.events.step && !actor->last_animator_events.step) {
-        audio_play_3d(common_sound_effects[CA_SOUND_STEP_0], 0.1f, &actor->transform.position, &gZeroVec, randomInRangef(0.9f, 1.1f), 0);
+        step_sound_args.pitch_shift = randomInRangef(0.9f, 1.1f);
+        audio_play_3d(common_sound_effects[CA_SOUND_STEP_0], &actor->transform.position, &gZeroVec, &step_sound_args);
     }
 }
 
