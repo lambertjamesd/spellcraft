@@ -9,6 +9,14 @@
 
 static struct spell_assets assets;
 
+static const char* spell_sound_files[SPELL_SOUND_COUNT] = {
+    [SPELL_SOUND_FIRE_SWING_0] = "rom:/sounds/spells/fire_sword_0.wav64",
+    [SPELL_SOUND_FIRE_SWING_1] = "rom:/sounds/spells/fire_sword_1.wav64",
+    [SPELL_SOUND_FIRE_SWING_2] = "rom:/sounds/spells/fire_sword_2.wav64",
+    [SPELL_SOUND_WIND_PUSH_LOOP] = "rom:/sounds/spells/wind_push_loop.wav64",
+    [SPELL_SOUND_WIND_PUSH_FINISH] = "rom:/sounds/spells/wind_push_finish.wav64",
+};
+
 void spell_assets_init() {
     assets.projectile_mesh = tmesh_cache_load("rom:/meshes/spell/rock.tmesh");
     assets.projectile_ice_mesh = tmesh_cache_load("rom:/meshes/spell/ice_ball.tmesh");
@@ -27,9 +35,9 @@ void spell_assets_init() {
 
     assets.shock_material = material_cache_load("rom:/materials/objects/shock.mat");
 
-    assets.fire_sword_sound[0] = wav_cache_load("rom:/sounds/spells/fire_sword_0.wav64");
-    assets.fire_sword_sound[1] = wav_cache_load("rom:/sounds/spells/fire_sword_1.wav64");
-    assets.fire_sword_sound[2] = wav_cache_load("rom:/sounds/spells/fire_sword_2.wav64");
+    for (int i = 0; i < SPELL_SOUND_COUNT; i += 1) {
+        assets.spell_sounds[i] = wav_cache_load(spell_sound_files[i]);
+    }
 
     assets.fire_around_mesh = tmesh_cache_load("rom:/meshes/spell/fire_sphere.tmesh");
     assets.fire_sweep_mesh = tmesh_cache_load("rom:/meshes/spell/flame_sweep.tmesh");
@@ -80,9 +88,9 @@ void spell_assets_destroy() {
 
     material_cache_release(assets.shock_material);
 
-    wav_cache_release(assets.fire_sword_sound[0]);
-    wav_cache_release(assets.fire_sword_sound[1]);
-    wav_cache_release(assets.fire_sword_sound[2]);
+    for (int i = 0; i < SPELL_SOUND_COUNT; i += 1) {
+        wav_cache_release(assets.spell_sounds[i]);
+    }
 
     tmesh_cache_release(assets.fire_around_mesh);
     tmesh_cache_release(assets.fire_sweep_mesh);

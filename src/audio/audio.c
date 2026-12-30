@@ -1,15 +1,13 @@
 #include "audio.h"
 
 #include <stdbool.h>
+#include "reverb.h"
 #include "../math/mathf.h"
 #include "../time/time.h"
 
 #define MAX_ACTIVE_SOUNDS       16
 #define SPEED_OF_SOUND          343
 #define OUTPUT_SAMPLE_RATE      44100
-
-#define BUFFERS_PER_SECOND      25
-#define MAX_ECHO_DURATION       0.5
 
 #define ACTUAL_BUFFER_DELAY     4
 
@@ -48,6 +46,12 @@ static struct audio_listener listener = {
 
 static wav64_t* target_music = NULL;
 
+static const reverb_params_t default_reverb = {
+    .decay_time = 1.2f,
+    .damping = 0.3f,
+    .wet = 0.35f,
+};
+
 static inline int audio_channel_from_id(audio_id id) {
     return id & (MAX_ACTIVE_SOUNDS - 1);
 }
@@ -77,6 +81,7 @@ void audio_active_sound_init(active_sound_t* active_sound) {
 void audio_player_init() {
     audio_init(OUTPUT_SAMPLE_RATE, TOTAL_AUDIO_BUFFERS);
     mixer_init(MAX_ACTIVE_SOUNDS);
+    reverb_init(audio_get_frequency(), &default_reverb);
 
     for (int i = 0; i < MAX_ACTIVE_SOUNDS; i += 1) {
         active_sound_ids[i] = 0;
@@ -259,32 +264,26 @@ void audio_play_music(wav64_t* wav) {
     target_music = wav;
 }
 
-struct audio_sample {
-    short l, r;
-};
+void audio_set_reverb(const reverb_params_t* params) {
+    reverb_set_params(params);
+}
 
-typedef struct audio_sample audio_sample_t;
-
-static float echo_delay = 0.2f;
-static int32_t echo_decay = 0x2000; 
-static int32_t echo_low_pass = 0xF800;
-audio_sample_t prev_lowpass_output;
-
-short audio_sample_reverb(short current_output, short input, short* prev_lowpass) {
-    int low_passed = ((int)input * (0x10000 - echo_low_pass) + (int)*prev_lowpass * echo_low_pass) >> 16;
-    *prev_lowpass = low_passed;
-    
-    int result = (int)current_output + (((int)low_passed * echo_decay) >> 16);
-
-    if (result > 0x7fff) {
-        return 0x7fff;
+void audio_player_mix() {
+    if (!reverb_is_active()) {
+        mixer_try_play();
+        return;
     }
 
-    if (result < -0x7fff) {
-        return -0x7fff;
+    // mixer_try_play hands buffers straight to the audio hardware while the
+    // RSP is still mixing them. mixer_poll waits for the RSP to finish, so
+    // there is something to apply the reverb to
+    while (audio_can_write()) {
+        short* buffer = audio_write_begin();
+        int length = audio_get_buffer_length();
+        mixer_poll(buffer, length);
+        reverb_process(buffer, length);
+        audio_write_end();
     }
-
-    return (short)result;
 }
 
 void audio_player_update() {
@@ -306,7 +305,7 @@ void audio_player_update() {
         }
     }
 
-    mixer_try_play();
+    audio_player_mix();
 
     if (active_sounds[0].wav && !mixer_ch_playing(0)) {
         active_sounds[0].wav = NULL;

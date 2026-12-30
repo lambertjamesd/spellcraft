@@ -122,7 +122,7 @@ void element_sword_check_sound(struct elemental_sword* elemental_sword) {
         audio_stop(elemental_sword->swing_sound);
     }
 
-    elemental_sword->swing_sound = audio_play_3d(spell_assets_get()->fire_sword_sound[elemental_sword->attack_index], &elemental_sword->data_source->position, NULL, &sword_sound_args);
+    elemental_sword->swing_sound = audio_play_3d(spell_assets_get()->spell_sounds[SPELL_SOUND_FIRE_SWING_0 + elemental_sword->attack_index], &elemental_sword->data_source->position, NULL, &sword_sound_args);
     elemental_sword->sound_index = elemental_sword->attack_index;
 }
 

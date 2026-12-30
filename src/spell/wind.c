@@ -7,6 +7,7 @@
 #include "../entity/entity_id.h"
 #include "../collision/collision_scene.h"
 #include "../resource/animation_cache.h"
+#include "assets.h"
 
 #define WIND_SPEED      16.0f
 #define WIND_ACCEL      10.0f
@@ -97,6 +98,14 @@ static struct wind_definition wind_sphere_definitions[] = {
     },
 };
 
+static audio_3d_args_t wind_sound_args = {
+    .max_volume = 0.25f,
+    .min_range = 10.0f,
+    .decade_distance = 10.0f,
+    .pitch_shift = 1.0f,
+    .priority = 1,
+};
+
 static struct dynamic_object_type wind_collider = {
     .minkowsi_sum = cylinder_horz_minkowski_sum,
     .bounding_box = cylinder_horz_bounding_box,
@@ -177,6 +186,8 @@ void wind_init(struct wind* wind, struct spell_data_source* source, struct spell
     wind->data_source = spell_data_source_retain(source);
 
     wind->renderable.mesh_render.armature.bone_count = 0;
+    
+    wind->loop_sound = audio_play_3d(spell_assets_get()->spell_sounds[SPELL_SOUND_WIND_PUSH_LOOP], &wind->data_source->position, NULL, &wind_sound_args);
 
     animator_init(&wind->animator, NULL);
     wind->animations = NULL;
@@ -249,6 +260,11 @@ void wind_destroy(struct wind* wind) {
     
     if (wind->animations) {
         animation_cache_release(wind->animations);
+    }
+
+    if (wind->loop_sound) {
+        audio_stop(wind->loop_sound);
+        audio_play_3d(spell_assets_get()->spell_sounds[SPELL_SOUND_WIND_PUSH_FINISH], &wind->data_source->position, NULL, &wind_sound_args);
     }
 }
 

@@ -8,6 +8,7 @@
 #include "../collision/dynamic_object.h"
 #include "elements.h"
 #include "push_single_target.h"
+#include "../audio/audio.h"
 #include <stdbool.h>
 
 struct wind_definition {
@@ -28,6 +29,7 @@ struct wind {
     struct wind_definition* definition;
 
     entity_id id;
+    audio_id loop_sound;
 
     float push_timer;
 

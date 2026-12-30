@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <libdragon.h>
 #include "../math/vector3.h"
+#include "reverb.h"
 
 typedef uint16_t audio_id;
 
@@ -20,6 +21,10 @@ typedef struct audio_3d_args audio_3d_args_t;
 
 void audio_player_init();
 void audio_player_update();
+// Mixes any audio buffers that are ready to be filled. Use this
+// instead of mixer_try_play, which would skip the reverb
+void audio_player_mix();
+void audio_set_reverb(const reverb_params_t* params);
 
 audio_id audio_play_2d(wav64_t* wav, float volume, float pan, float pitch_shift, int16_t priority);
 audio_id audio_play_3d(wav64_t* wav, struct Vector3* pos, struct Vector3* vel, audio_3d_args_t* args);

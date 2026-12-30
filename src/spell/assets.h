@@ -4,6 +4,16 @@
 #include "../render/tmesh.h"
 #include "../render/animation_clip.h"
 
+enum spell_sounds {
+    SPELL_SOUND_FIRE_SWING_0,
+    SPELL_SOUND_FIRE_SWING_1,
+    SPELL_SOUND_FIRE_SWING_2,
+    SPELL_SOUND_WIND_PUSH_LOOP,
+    SPELL_SOUND_WIND_PUSH_FINISH,
+
+    SPELL_SOUND_COUNT,
+};
+
 struct spell_assets {
     struct tmesh* projectile_mesh;
     struct tmesh* projectile_ice_mesh;
@@ -20,7 +30,7 @@ struct spell_assets {
     material_pair_t* ice_material;
     material_pair_t* shock_material;
 
-    wav64_t* fire_sword_sound[3];
+    wav64_t* spell_sounds[SPELL_SOUND_COUNT];
 
     struct tmesh* fire_around_mesh;
     struct tmesh* fire_sweep_mesh;
