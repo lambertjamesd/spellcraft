@@ -28,8 +28,10 @@
 #define Q15(x)          ((int32_t)((x) * 32768.0f))
 #define ALLPASS_GAIN    Q15(0.6f)
 
-// keeps the combs from saturating on sustained loud sounds
-#define INPUT_SHIFT     4
+// How much of the sound is fed into the reverb. 2 is the average of the four
+// samples in a pair, each step above that halves it. Lower is louder but
+// saturates more on sustained loud sounds
+#define INPUT_SHIFT     3
 
 struct delay_line {
     int16_t* samples;

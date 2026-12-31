@@ -47,9 +47,9 @@ static struct audio_listener listener = {
 static wav64_t* target_music = NULL;
 
 static const reverb_params_t default_reverb = {
-    .decay_time = 1.2f,
-    .damping = 0.3f,
-    .wet = 0.35f,
+    .decay_time = 2.0f,
+    .damping = 0.1f,
+    .wet = 0.5f,
 };
 
 static inline int audio_channel_from_id(audio_id id) {

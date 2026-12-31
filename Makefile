@@ -234,6 +234,9 @@ UCODES := $(shell find src/ -type f -name '*.S' | sort)
 UCODE_OBJS := $(UCODES:src/%.S=$(BUILD_DIR)/%.o)
 OBJS := $(BUILD_DIR)/main.o $(SOURCE_OBJS) $(UCODE_OBJS)
 
+# runs for every audio sample, -Og is too slow for it
+$(BUILD_DIR)/audio/reverb.o: CFLAGS += -O2
+
 TEST_SOURCES := $(shell find src/ -type f -name '*_test.c' | sort)
 TEST_SOURCE_OBJS := $(TEST_SOURCES:src/%.c=$(BUILD_DIR)/%.o)
 TEST_OBJS := $(SOURCE_OBJS) $(TEST_SOURCE_OBJS) $(UCODE_OBJS)

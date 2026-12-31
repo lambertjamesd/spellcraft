@@ -20,7 +20,7 @@ enum cutscene_actor_sounds {
 };
 
 static audio_3d_args_t step_sound_args = {
-    .max_volume = 0.1f,
+    .max_volume = 0.3f,
     .min_range = 10.0f,
     .decade_distance = 10.0f,
     .pitch_shift = 1.0f,
@@ -129,10 +129,10 @@ void cutscene_actor_check_anim_events(struct cutscene_actor* actor) {
         step_sound_args.pitch_shift = randomInRangef(0.9f, 1.1f);
         audio_play_3d(common_sound_effects[CA_SOUND_STEP_0], &actor->transform.position, &gZeroVec, &step_sound_args);
     }
+    actor->last_animator_events = actor->animator.events;
 }
 
 bool cutscene_actor_update(struct cutscene_actor* actor) {
-    actor->last_animator_events = actor->animator.events;
     animator_update(&actor->animator, fixed_time_step * actor->animate_speed);
 
     cutscene_actor_check_anim_events(actor);
