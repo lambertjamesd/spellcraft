@@ -94,7 +94,7 @@ class mesh_data():
         self.uv.append(vertex.uv)
         self.bone_indices.append(vertex.bone_index)
 
-    def append_triangle(self, a: int, b: int, c: int):
+    def append_triangle(self, a: int, b: int, c: int, source: 'mesh_data', source_index: int):
         self.indices.append(a)
         self.indices.append(b)
         self.indices.append(c)

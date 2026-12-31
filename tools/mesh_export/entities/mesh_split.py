@@ -6,7 +6,7 @@ plane_split_tolerance = 1 / 32
 def _did_cross(a: str, b: str) -> bool:
     return a == 'front' and b == 'back' or a == 'back' and b == 'front'
 
-def split_on_side(input: mesh.mesh_data, into_mesh: mesh.mesh_data, on_side: str, index_mapping: dict, triangle: list[int], index_sides: list[str], plane_distance: list[float]):   
+def split_on_side(input: mesh.mesh_data, into_mesh: mesh.mesh_data, on_side: str, index_mapping: dict, triangle_index: int, triangle: list[int], index_sides: list[str], plane_distance: list[float]):   
     if not (on_side in index_sides):
         return False
 
@@ -48,7 +48,9 @@ def split_on_side(input: mesh.mesh_data, into_mesh: mesh.mesh_data, on_side: str
         into_mesh.append_triangle(
             new_index_loop[0],
             new_index_loop[i],
-            new_index_loop[i + 1]
+            new_index_loop[i + 1],
+            input,
+            triangle_index
         )
 
     return True
@@ -74,15 +76,15 @@ def split(input: mesh.mesh_data, normal: mathutils.Vector, d: float) -> tuple[me
     front_index_mapping = dict()
     back_index_mapping = dict()
 
-    for triangle in input.get_triangles():
+    for triangle_index, triangle in enumerate(input.get_triangles()):
         index_sides = list(map(get_index_side, triangle))
 
-        has_front = split_on_side(input, front, 'front', front_index_mapping, triangle, index_sides, plane_distance)
-        has_back = split_on_side(input, back, 'back', back_index_mapping, triangle, index_sides, plane_distance)
+        has_front = split_on_side(input, front, 'front', front_index_mapping, triangle_index, triangle, index_sides, plane_distance)
+        has_back = split_on_side(input, back, 'back', back_index_mapping, triangle_index, triangle, index_sides, plane_distance)
 
         if not has_front and not has_back:
             # the entire polygon was coplanar with the splitting axis
-            split_on_side(input, front, 'both', front_index_mapping, triangle, index_sides, plane_distance)
+            split_on_side(input, front, 'both', front_index_mapping, triangle_index, triangle, index_sides, plane_distance)
             
     if back.is_empty():
         back = None

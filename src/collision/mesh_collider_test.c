@@ -14,6 +14,7 @@ TEST(test_mesh_triangle_shadow_cast) {
     struct mesh_triangle_indices indices = {
         .indices = {0, 1, 2},
         .surface_type = 0,
+        .sound_type = 0,
     };
 
     struct Vector3 starting_point = {-6.948174f, -20.766401f, 153.931503f};

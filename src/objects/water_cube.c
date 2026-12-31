@@ -51,6 +51,7 @@ void water_cube_apply_water(spatial_trigger_t* trigger, bool apply_sim) {
             other->penetration = 0.0f;
             other->point.y = water_top;
             other->surface_type = SURFACE_TYPE_WATER;
+            other->sound_type = SOUND_TYPE_STONE;
             other->collision_layers = 0;
 
             obj->active_contacts = other;

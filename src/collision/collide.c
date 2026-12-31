@@ -174,7 +174,7 @@ bool collide_object_to_triangle(void* data, int triangle_index, int collision_la
             collide_data->object->type->bounce,
             surface_type
         );
-        collide_add_contact(collide_data->object, &result, surface_type);
+        collide_add_contact(collide_data->object, &result, surface_type, collide_data->triangle.triangle.sound_type);
         return true;
     }
 
@@ -239,6 +239,7 @@ void collide_object_to_object(struct dynamic_object* a, struct dynamic_object* b
             contact->other_object = a->entity_id;
             contact->collision_layers = a->collision_layers;
             contact->surface_type = a->type->surface_type;
+            contact->sound_type = a->type->sound_type;
 
             contact->next = b->active_contacts;
             b->active_contacts = contact;
@@ -249,6 +250,7 @@ void collide_object_to_object(struct dynamic_object* a, struct dynamic_object* b
             contact->other_object = b->entity_id;
             contact->collision_layers = b->collision_layers;
             contact->surface_type = b->type->surface_type;
+            contact->sound_type = b->type->sound_type;
 
             contact->next = a->active_contacts;
             a->active_contacts = contact;
@@ -301,6 +303,7 @@ void collide_object_to_object(struct dynamic_object* a, struct dynamic_object* b
         contact->penetration = result.penetration;
         contact->other_object = a->entity_id;
         contact->surface_type = a->type->surface_type;
+        contact->sound_type = a->type->sound_type;
         contact->collision_layers = a->collision_layers;
     
         contact->next = b->active_contacts;
@@ -319,6 +322,7 @@ void collide_object_to_object(struct dynamic_object* a, struct dynamic_object* b
         contact->penetration = result.penetration;
         contact->other_object = b->entity_id;
         contact->surface_type = b->type->surface_type;
+        contact->sound_type = b->type->sound_type;
         contact->collision_layers = b->collision_layers;
     
         contact->next = a->active_contacts;
@@ -350,13 +354,14 @@ void collide_object_to_trigger(struct dynamic_object* obj, struct spatial_trigge
     contact->penetration = 0.0f;
     contact->other_object = obj->entity_id;
     contact->surface_type = obj->type->surface_type;
+    contact->sound_type = obj->type->sound_type;
     contact->collision_layers = obj->collision_layers;
 
     contact->next = trigger->active_contacts;
     trigger->active_contacts = contact;
 }
 
-void collide_add_contact(struct dynamic_object* object, struct EpaResult* result, enum surface_type surface_type) {
+void collide_add_contact(struct dynamic_object* object, struct EpaResult* result, enum surface_type surface_type, enum sound_type sound_type) {
     struct contact* contact = collision_scene_new_contact();
 
     if (!contact) {
@@ -368,6 +373,7 @@ void collide_add_contact(struct dynamic_object* object, struct EpaResult* result
     contact->penetration = result->penetration;
     contact->other_object = 0;
     contact->surface_type = surface_type;
+    contact->sound_type = sound_type;
     // TODO add collision layers
     contact->collision_layers = 0;
 

@@ -5,11 +5,14 @@
 #include <stdbool.h>
 #include "../math/vector3.h"
 #include "surface_type.h"
+#include "sound_type.h"
 
 struct mesh_triangle_indices {
     uint16_t indices[3];
     uint8_t surface_type;
-    uint8_t skipped_edges;
+    // sound_type is the upper 4 bits and skipped_edges is the lower 4 bits
+    uint8_t sound_type: 4;
+    uint8_t skipped_edges: 4;
 };
 
 #define SKIP_EDGE(triangle, edge_index)  (((triangle)->skipped_edges & (1 << (edge_index))) != 0)
@@ -17,7 +20,8 @@ struct mesh_triangle_indices {
 struct mesh_shadow_cast_result {
     float y;
     struct Vector3 normal;
-    enum surface_type surface_type;
+    uint16_t surface_type;
+    uint16_t sound_type;
 };
 
 typedef struct mesh_triangle_indices mesh_triangle_indices_t;

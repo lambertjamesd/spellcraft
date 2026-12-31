@@ -35,6 +35,7 @@ void water_apply(struct dynamic_object* object) {
         other->point = *object->position;
         other->point.y = water_top;
         other->surface_type = SURFACE_TYPE_WATER;
+        other->sound_type = SOUND_TYPE_STONE;
 
         object->active_contacts = other;
 

@@ -16,6 +16,6 @@ void collide_object_to_trigger(struct dynamic_object* obj, struct spatial_trigge
 bool correct_velocity(struct Vector3* velocity, struct Vector3* normal, float ratio, float friction, float bounce);
 void correct_overlap(struct dynamic_object* object, struct EpaResult* result, float ratio, float friction, float bounce, enum surface_type surface_type);
 
-void collide_add_contact(struct dynamic_object* object, struct EpaResult* result, enum surface_type surface_type);
+void collide_add_contact(struct dynamic_object* object, struct EpaResult* result, enum surface_type surface_type, enum sound_type sound_type);
 
 #endif

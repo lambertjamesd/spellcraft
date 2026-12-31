@@ -251,6 +251,7 @@ contact_t* dynamic_object_get_combined_ground(struct dynamic_object* object, con
 
             vector3Add(&combined_ground->normal, &contact->normal, &combined_ground->normal);
             combined_ground->surface_type = contact->surface_type;
+            combined_ground->sound_type = contact->sound_type;
             combined_ground->penetration = contact->penetration;
             combined_ground->collision_layers = contact->collision_layers;
             combined_ground->point = contact->point;

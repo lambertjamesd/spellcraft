@@ -68,6 +68,7 @@ bool collide_object_swept_to_triangle(void* data, int triangle_index, int collis
     )) {
         collide_data->hit_result = result;
         collide_data->surface_type = triangle.triangle.surface_type;
+        collide_data->sound_type = triangle.triangle.sound_type;
         return true;
     }
 
@@ -99,6 +100,7 @@ bool collide_object_swept_to_triangle(void* data, int triangle_index, int collis
 
         collide_data->hit_result = result;
         collide_data->surface_type = triangle.triangle.surface_type;
+        collide_data->sound_type = triangle.triangle.sound_type;
         return true;
     }
 
@@ -143,7 +145,7 @@ void collide_object_swept_bounce(
     vector3Add(&move_amount, &object->bounding_box.min, &object->bounding_box.min);
     vector3Add(&move_amount, &object->bounding_box.max, &object->bounding_box.max);
 
-    collide_add_contact(object, &collide_data->hit_result, collide_data->surface_type);
+    collide_add_contact(object, &collide_data->hit_result, collide_data->surface_type, collide_data->sound_type);
 }
 
 bool collide_object_to_mesh_swept(struct dynamic_object* object, struct mesh_collider* mesh, struct Vector3* prev_pos) {
@@ -248,6 +250,7 @@ void collide_object_to_object_swept(struct dynamic_object* a, struct dynamic_obj
             contact->other_object = a->entity_id;
             contact->collision_layers = a->collision_layers;
             contact->surface_type = a->type->surface_type;
+            contact->sound_type = a->type->sound_type;
 
             contact->next = b->active_contacts;
             b->active_contacts = contact;
@@ -258,6 +261,7 @@ void collide_object_to_object_swept(struct dynamic_object* a, struct dynamic_obj
             contact->other_object = b->entity_id;
             contact->collision_layers = b->collision_layers;
             contact->surface_type = b->type->surface_type;
+            contact->sound_type = b->type->sound_type;
 
             contact->next = a->active_contacts;
             a->active_contacts = contact;
@@ -315,6 +319,7 @@ void collide_object_to_object_swept(struct dynamic_object* a, struct dynamic_obj
         contact->point = result.contactA;
         contact->other_object = a->entity_id;
         contact->surface_type = a->type->surface_type;
+        contact->sound_type = a->type->sound_type;
         contact->collision_layers = a->collision_layers;
         contact->penetration = 0.0f;
     
@@ -334,6 +339,7 @@ void collide_object_to_object_swept(struct dynamic_object* a, struct dynamic_obj
         contact->penetration = result.penetration;
         contact->other_object = b->entity_id;
         contact->surface_type = b->type->surface_type;
+        contact->sound_type = b->type->sound_type;
         contact->collision_layers = b->collision_layers;
         contact->penetration = 0.0f;
     

@@ -9,6 +9,13 @@ enumSurfaceType = [
     ("hurt_vine", "Hurt vine", ""),
 ]
 
+# matches soundTypeNames in entities/mesh_collider.py
+enumSoundType = [
+    ("stone", "Stone", ""),
+    ("dirt", "Dirt", ""),
+    ("grass", "Grass", ""),
+]
+
 enumMicrocode = [
     ("t3d", "Tiny 3D", ""),
     ("menu", "Menu", ""),
@@ -77,6 +84,10 @@ class MATERIAL_PT_spellcraft_collision(bpy.types.Panel):
         split = box.split(factor=0.5)
         split.label(text="Surface Type")
         split.prop(material, "surface_type", text="")
+
+        split = box.split(factor=0.5)
+        split.label(text="Sound Type")
+        split.prop(material, "sound_type", text="")
         
         split = box.split(factor=0.5)
         split.label(text="Microcode")
@@ -91,6 +102,9 @@ def register():
     bpy.types.Material.surface_type = bpy.props.EnumProperty(
         name="Surface Type", items=enumSurfaceType, default="default"
     )
+    bpy.types.Material.sound_type = bpy.props.EnumProperty(
+        name="Sound Type", items=enumSoundType, default="stone"
+    )
     bpy.types.Material.microcode = bpy.props.EnumProperty(
         name="Surface Type", items=enumMicrocode, default="t3d"
     )
@@ -101,6 +115,7 @@ def register():
 def unregister():
     bpy.utils.unregister_class(MATERIAL_PT_spellcraft_collision)
     del bpy.types.Material.surface_type
+    del bpy.types.Material.sound_type
     del bpy.types.Material.microcode
     del bpy.types.Material.tex_scroll_0
     del bpy.types.Material.tex_scroll_1

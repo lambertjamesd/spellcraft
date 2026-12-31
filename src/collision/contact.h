@@ -15,7 +15,8 @@ struct contact {
     struct Vector3 normal;
     float penetration;
     entity_id other_object;
-    enum surface_type surface_type;
+    uint16_t surface_type;
+    uint16_t sound_type;
     uint16_t collision_layers;
 };
 

@@ -57,6 +57,7 @@ struct dynamic_object_type {
     // or 1 - cos(slope angle)
     float max_stable_slope;
     uint16_t surface_type;
+    uint16_t sound_type;
     uint8_t push_resistance;
     uint8_t density;
     struct Vector3 center;

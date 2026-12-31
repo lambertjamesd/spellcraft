@@ -14,7 +14,8 @@ static struct hash_map cutscene_actor_hash_map;
 #define AT_LOCATION_TOLERANCE   0.25f
 
 enum cutscene_actor_sounds {
-    CA_SOUND_STEP_0,
+    CA_SOUND_STEP_STONE_0,
+    CA_SOUND_STEP_DIRT_0,
 
     CA_SOUND_COUNT,
 };
@@ -28,7 +29,8 @@ static audio_3d_args_t step_sound_args = {
 };
 
 static const char* common_sound_effect_names[CA_SOUND_COUNT] = {
-    [CA_SOUND_STEP_0] = "rom:/sounds/characters/footstep_stone_0.wav64"  
+    [CA_SOUND_STEP_STONE_0] = "rom:/sounds/characters/footstep_stone_0.wav64",
+    [CA_SOUND_STEP_DIRT_0] = "rom:/sounds/characters/footstep_dirt_0.wav64",
 };
 
 static wav64_t* common_sound_effects[CA_SOUND_COUNT];
@@ -127,7 +129,21 @@ bool cutscene_actor_is_moving(struct cutscene_actor* actor) {
 void cutscene_actor_check_anim_events(struct cutscene_actor* actor) {
     if (actor->animator.events.step && !actor->last_animator_events.step) {
         step_sound_args.pitch_shift = randomInRangef(0.9f, 1.1f);
-        audio_play_3d(common_sound_effects[CA_SOUND_STEP_0], &actor->transform.position, &gZeroVec, &step_sound_args);
+
+        contact_t* ground_contact = dynamic_object_get_ground(&actor->collider);
+
+        int sound_index = CA_SOUND_STEP_STONE_0;
+
+        switch (ground_contact ? ground_contact->sound_type : SOUND_TYPE_STONE) {
+            case SOUND_TYPE_STONE:
+                sound_index = CA_SOUND_STEP_STONE_0;
+                break;
+            case SOUND_TYPE_DIRT:
+                sound_index = CA_SOUND_STEP_DIRT_0;
+                break;
+        }
+
+        audio_play_3d(common_sound_effects[sound_index], &actor->transform.position, &gZeroVec, &step_sound_args);
     }
     actor->last_animator_events = actor->animator.events;
 }

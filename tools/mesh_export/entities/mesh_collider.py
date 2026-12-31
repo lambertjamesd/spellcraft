@@ -20,10 +20,18 @@ surfaceNames = [
     'hurt_vine',
 ]
 
+# matches enum sound_type in src/collision/sound_type.h
+soundTypeNames = [
+    'stone',
+    'dirt',
+    'grass',
+]
+
 class MeshColliderTriangle():
-    def __init__(self, indices: list[int], surface_type: int = 0):
+    def __init__(self, indices: list[int], surface_type: int = 0, sound_type: int = 0):
         self.indices: list[int] = indices
         self.surface_type = surface_type
+        self.sound_type = sound_type
         self.centroid: mathutils.Vector | None = None
         self.min: mathutils.Vector | None = None
         self.max: mathutils.Vector | None = None
@@ -36,7 +44,7 @@ class MeshColliderTriangle():
             self.indices[1],
             self.indices[2],
             self.surface_type,
-            self.unused_edges,
+            (self.sound_type << 4) | self.unused_edges,
         ))
 
     def calculate_bounds(self, vertices: list[mathutils.Vector]):
@@ -432,12 +440,17 @@ class MeshCollider():
 
             if hasattr(mat, 'surface_type'):
                 surface_type = surfaceNames.index(mat.surface_type)
+
+            sound_type = 0
+
+            if hasattr(mat, 'sound_type'):
+                sound_type = soundTypeNames.index(mat.sound_type)
             
             self.triangles.append(MeshColliderTriangle([
                 face.verts[0].index + start_index,
                 face.verts[1].index + start_index,
                 face.verts[2].index + start_index,
-            ], surface_type=surface_type))
+            ], surface_type=surface_type, sound_type=sound_type))
 
         bm.free()
     
@@ -489,8 +502,9 @@ class MeshCollider():
     def append_vertex(self, vertex_data):
         self.vertices.append(vertex_data)
 
-    def append_triangle(self, a, b, c):
-        self.triangles.append(MeshColliderTriangle([a, b, c]))
+    def append_triangle(self, a, b, c, source: 'MeshCollider', source_index: int):
+        sound_type = source.triangles[source_index].sound_type
+        self.triangles.append(MeshColliderTriangle([a, b, c], sound_type=sound_type))
 
     def get_triangles(self):
         result: list[list[int]] = []
