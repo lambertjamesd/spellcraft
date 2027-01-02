@@ -522,7 +522,7 @@ class ArmatureData:
         if 'image_frame_0' in self.obj:
             result.image_frame_0 = self.obj['image_frame_0']
         if 'image_frame_1' in self.obj:
-            result.image_frame_0 = self.obj['image_frame_1']
+            result.image_frame_1 = self.obj['image_frame_1']
 
         return result
 

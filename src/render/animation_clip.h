@@ -4,12 +4,34 @@
 #include <stdint.h>
 
 #include "armature_definition.h"
+#include "../audio/audio.h"
 
 struct animation_used_attributes {
     uint8_t has_pos: 1;
     uint8_t has_rot: 1;
     uint8_t has_scale: 1;
 };
+
+struct animation_sound {
+    wav64_t* wav;
+    audio_3d_args_t args;
+};
+
+typedef struct animation_sound animation_sound_t;
+
+enum animation_trigger_type {
+    ANIMATION_TRIGGER_SOUND,
+};
+
+struct animation_trigger {
+    uint16_t frame;
+    uint16_t type;
+    union {
+        animation_sound_t* sound;
+    };
+};
+
+typedef struct animation_trigger animation_trigger_t;
 
 struct animation_clip {
     char* name;
@@ -18,6 +40,7 @@ struct animation_clip {
     uint16_t frame_count;
     uint16_t frames_per_second;
     uint16_t frame_size;
+    uint16_t trigger_count;
 
     uint16_t has_events: 1;
     uint16_t has_image_frames: 1;
@@ -28,6 +51,7 @@ struct animation_clip {
     uint32_t frames_rom_address;
 
     struct animation_used_attributes* used_bone_attributes;
+    animation_trigger_t* triggers;
 };
 
 typedef struct animation_clip animation_clip_t;
@@ -35,7 +59,9 @@ typedef struct animation_clip animation_clip_t;
 struct animation_set {
     uint16_t clip_count;
     uint16_t bone_count;
+    uint16_t sound_count;
     struct animation_clip* clips;
+    animation_sound_t* sounds;
 };
 
 typedef struct animation_set animation_set_t;

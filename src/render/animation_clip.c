@@ -4,6 +4,8 @@
 #include <malloc.h>
 #include <libdragon.h>
 
+#include "../resource/wav_cache.h"
+
 struct animation_set_header {
     uint16_t clip_count;
     uint16_t name_buffer_length;
@@ -27,6 +29,48 @@ struct animation_clip_header {
 // dma_read_raw_async
 // dfs_rom_addr
 
+void animation_set_load_sounds(animation_set_t* result, int file) {
+    dfs_read(&result->sound_count, 2, 1, file);
+    result->sounds = result->sound_count ? malloc(sizeof(animation_sound_t) * result->sound_count) : NULL;
+
+    for (int i = 0; i < result->sound_count; i += 1) {
+        uint8_t filename_len;
+        dfs_read(&filename_len, 1, 1, file);
+        char filename[filename_len + 1];
+        dfs_read(filename, filename_len, 1, file);
+        filename[filename_len] = '\0';
+
+        result->sounds[i].wav = wav_cache_load(filename);
+        dfs_read(&result->sounds[i].args, sizeof(audio_3d_args_t), 1, file);
+    }
+}
+
+void animation_set_load_triggers(animation_set_t* result, int file) {
+    for (int clip_index = 0; clip_index < result->clip_count; clip_index += 1) {
+        animation_clip_t* clip = &result->clips[clip_index];
+        dfs_read(&clip->trigger_count, 2, 1, file);
+
+        clip->triggers = clip->trigger_count ? malloc(sizeof(animation_trigger_t) * clip->trigger_count) : NULL;
+
+        for (int trig_index = 0; trig_index < clip->trigger_count; trig_index += 1) {
+            animation_trigger_t* trig = &clip->triggers[trig_index];
+
+            dfs_read(&trig->frame, 2, 1, file);
+            dfs_read(&trig->type, 2, 1, file);
+
+            switch (trig->type) {
+                case ANIMATION_TRIGGER_SOUND:
+                    {
+                        uint16_t sound_index;
+                        dfs_read(&sound_index, 2, 1, file);
+                        trig->sound = &result->sounds[sound_index];
+                    }
+                    break;
+            }
+        }
+    }
+}
+
 struct animation_set* animation_set_load(const char* filename) {
     struct animation_set* result = malloc(sizeof(struct animation_set));
 
@@ -45,9 +89,12 @@ struct animation_set* animation_set_load(const char* filename) {
 
     result->clip_count = header.clip_count;
     result->bone_count = header.bone_count;
+    result->sound_count = 0;
+    result->sounds = NULL;
 
     if (result->clip_count == 0) {
         result->clips = NULL;
+        dfs_close(file);
         return result;
     }
 
@@ -62,6 +109,9 @@ struct animation_set* animation_set_load(const char* filename) {
     
     char* text_buffer = malloc(header.name_buffer_length);
     dfs_read(text_buffer, header.name_buffer_length, 1, file);
+
+    animation_set_load_sounds(result, file);
+    animation_set_load_triggers(result, file);
 
     uint32_t start_address = dfs_rom_addr(filename);
     assert(start_address);
@@ -109,8 +159,19 @@ void annotation_clip_set_free(struct animation_set* animation_set) {
     if (animation_set->clip_count > 0) {
         free(animation_set->clips[0].name);
         free(animation_set->clips[0].used_bone_attributes);
+
+        for (int i = 0; i < animation_set->clip_count; i += 1) {
+            free(animation_set->clips[i].triggers);
+        }
+
         free(animation_set->clips);
     }
+
+    for (int i = 0; i < animation_set->sound_count; i += 1) {
+        wav_cache_release(animation_set->sounds[i].wav);
+    }
+
+    free(animation_set->sounds);
 
     free(animation_set);
 }

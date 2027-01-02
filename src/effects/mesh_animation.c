@@ -17,6 +17,7 @@ struct mesh_animation* mesh_animation_new(struct Vector3* position, struct Vecto
     render_scene_add_renderable(&result->renderable, 1.0f);
 
     animator_init(&result->animtor, &mesh->armature);
+    animator_set_pos(&result->animtor, &result->transform.position, NULL);
     animator_run_clip(&result->animtor, clip, 0.0f, false);
 
     result->animations = NULL;

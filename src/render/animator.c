@@ -4,6 +4,7 @@
 #include <malloc.h>
 #include "../math/transform.h"
 #include "../math/mathf.h"
+#include "../math/minmax.h"
 
 #define MAX_ANIMATION_QUEUE_ENTRIES 20
 
@@ -58,6 +59,9 @@ void animator_init(struct animator* animator, armature_definition_t* arm_def) {
     animator->image_frame_1 = NO_IMAGE_FRAME;
     animator->blend_frames = 0;
     animator->done = 0;
+    animator->last_trigger = 0;
+    animator->pos = &gZeroVec;
+    animator->vel = &gZeroVec;
 }
 
 void animator_destroy(struct animator* animator) {
@@ -318,6 +322,33 @@ int animator_clamp_frame(struct animator* animator, int frame) {
     return animator->current_clip->frame_count - 1;
 }
 
+// returns the index of the first trigger that hasn't played yet at the given time
+int animator_find_trigger_index(animation_clip_t* clip, float time, int start_index) {
+    int frame = ceilf(time * clip->frames_per_second);
+
+    while (start_index < clip->trigger_count && clip->triggers[start_index].frame < frame) {
+        ++start_index;
+    }
+
+    while (start_index > 0 && clip->triggers[start_index - 1].frame >= frame) {
+        --start_index;
+    }
+
+    return start_index;
+}
+
+void animator_run_triggers(animator_t* animator, animation_clip_t* clip, int from, int to) {
+    for (int i = from; i < to; i += 1) {
+        animation_trigger_t* trigger = &clip->triggers[i];
+
+        switch (trigger->type) {
+            case ANIMATION_TRIGGER_SOUND:
+                audio_play_3d(trigger->sound->wav, animator->pos, animator->vel, &trigger->sound->args);
+                break;
+        }
+    }
+}
+
 void animator_step_time(struct animator* animator, float delta_time) {
     struct animation_clip* current_clip = animator->current_clip;
 
@@ -327,16 +358,51 @@ void animator_step_time(struct animator* animator, float delta_time) {
 
     animator->current_time += delta_time;
 
+    // hot reloading can change the number of triggers while a clip is running
+    int last_trigger = MIN(animator->last_trigger, current_clip->trigger_count);
+
     float duration = (float)current_clip->frame_count / (float)current_clip->frames_per_second;
 
-    if ((animator->current_time >= duration && delta_time > 0.0f) || (animator->current_time < 0.0f && delta_time < 0.0f)) {
+    if (animator->current_time >= duration && delta_time > 0.0f) {
+        animator_run_triggers(animator, current_clip, last_trigger, current_clip->trigger_count);
+
         if (animator->loop) {
             animator->current_time = duration ? mathfMod(animator->current_time, duration) : 0.0f;
+            last_trigger = 0;
         } else {
-            animator->current_time = minf(duration, maxf(0.0f, animator->current_time));
+            animator->current_time = duration;
             animator->done = 1;
+            last_trigger = current_clip->trigger_count;
+        }
+    } else if (animator->current_time < 0.0f && delta_time < 0.0f) {
+        animator_run_triggers(animator, current_clip, 0, last_trigger);
+
+        if (animator->loop) {
+            animator->current_time = duration ? mathfMod(animator->current_time, duration) : 0.0f;
+            last_trigger = current_clip->trigger_count;
+        } else {
+            animator->current_time = 0.0f;
+            animator->done = 1;
+            last_trigger = 0;
         }
     }
+
+    // a step of 0 has to leave last_trigger alone since animator_run_clip sets it and then does one
+    if (!animator->done && delta_time != 0.0f) {
+        // this has to use the time after looping or the
+        // triggers that were just run would run again
+        int next_trigger = animator_find_trigger_index(current_clip, animator->current_time, last_trigger);
+
+        if (delta_time > 0.0f) {
+            animator_run_triggers(animator, current_clip, last_trigger, next_trigger);
+        } else {
+            animator_run_triggers(animator, current_clip, next_trigger, last_trigger);
+        }
+
+        last_trigger = next_trigger;
+    }
+
+    animator->last_trigger = last_trigger;
 
     animator->last_applied_armature = NULL;
 }
@@ -448,6 +514,10 @@ void animator_run_clip(struct animator* animator, struct animation_clip* clip, f
     animator->loop = loop;
     animator->done = 0;
     animator->events.all = 0;
+    // clips that start at the end, such as a chest that is already open, shouldn't play any triggers
+    animator->last_trigger = !loop && start_time >= animation_clip_get_duration(clip) ? 
+        clip->trigger_count : 
+        animator_find_trigger_index(clip, start_time, 0);
 
     animator->blend_frames = should_blend ? 1 : 0;
     animator->last_applied_armature = NULL;

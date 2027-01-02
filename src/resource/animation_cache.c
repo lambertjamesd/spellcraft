@@ -3,6 +3,7 @@
 #include "resource_cache.h"
 
 #include <string.h>
+#include <malloc.h>
 #include <libdragon.h>
 
 struct resource_cache animation_resource_cache;
@@ -24,10 +25,23 @@ void animation_cache_swap(void* a, void* b) {
         animation_clip_t* existing_clip = &existing_resource->clips[i];
         animation_clip_t* clip = animation_set_find_clip(new_resource, existing_clip->name);
 
+        // triggers point into the sounds of the set they were loaded with. The
+        // sounds are swapped below so the triggers have to move with them
+        animation_trigger_t* triggers = existing_clip->triggers;
+        uint16_t trigger_count = existing_clip->trigger_count;
+
         if (!clip) {
             debugf("error: an animation was removed %s\n", existing_clip->name);
+            free(triggers);
+            existing_clip->triggers = NULL;
+            existing_clip->trigger_count = 0;
             continue;
         }
+
+        existing_clip->triggers = clip->triggers;
+        existing_clip->trigger_count = clip->trigger_count;
+        clip->triggers = triggers;
+        clip->trigger_count = trigger_count;
 
         existing_clip->frame_count = clip->frame_count;
         existing_clip->frames_per_second = clip->frames_per_second;
@@ -44,6 +58,13 @@ void animation_cache_swap(void* a, void* b) {
             sizeof(struct animation_used_attributes) * existing_resource->bone_count
         );
     }
+
+    animation_sound_t* sounds = existing_resource->sounds;
+    uint16_t sound_count = existing_resource->sound_count;
+    existing_resource->sounds = new_resource->sounds;
+    existing_resource->sound_count = new_resource->sound_count;
+    new_resource->sounds = sounds;
+    new_resource->sound_count = sound_count;
 
     for (int i = 0; i < new_resource->clip_count; i += 1) {
         if (!animation_set_find_clip(existing_resource, new_resource->clips[i].name)) {

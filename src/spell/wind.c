@@ -145,6 +145,7 @@ void wind_activate(struct wind* wind) {
 
     render_scene_add_renderable(&wind->renderable, 0.0f);
     animator_init(&wind->animator, wind->renderable.mesh_render.armature.definition);
+    animator_set_pos(&wind->animator, &wind->transform.position, NULL);
     renderable_set_animator(&wind->renderable, &wind->animator);
 
     wind->animations = wind->definition->sphere ? NULL : animation_cache_load("rom:/meshes/spell/wind.anim");

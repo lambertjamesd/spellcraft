@@ -103,6 +103,7 @@ void rune_upgrade_init(rune_upgrade_t* rune_upgrade, struct rune_upgrade_definit
     rune_upgrade->renderable.attrs = &rune_upgrade->attrs[0];
 
     animator_init(&rune_upgrade->animator, rune_upgrade->renderable.mesh_render.armature.definition);
+    animator_set_pos(&rune_upgrade->animator, &rune_upgrade->transform.position, NULL);
     renderable_set_animator(&rune_upgrade->renderable, &rune_upgrade->animator);
     update_add(rune_upgrade, rune_upgrade_update, UPDATE_PRIORITY_EFFECTS, UPDATE_LAYER_CUTSCENE | UPDATE_LAYER_WORLD);
 

@@ -277,6 +277,7 @@ void door_base_init(door_base_t* door, door_base_definition_t* definition, entit
     door->open_sound = type->open_sound ? wav_cache_load(type->open_sound) : NULL;
 
     animator_init(&door->animator, door->renderable.mesh_render.armature.definition);
+    animator_set_pos(&door->animator, &door->transform.position, NULL);
     animator_run_clip(&door->animator, door->animations.close, animation_clip_get_duration(door->animations.close), false);
 }
 
@@ -311,6 +312,7 @@ void door_base_lock(door_base_t* door, door_lock_definition_t* lock_definition) 
     door->lock_animation_set = lock_definition->animations_filename ? animation_cache_load(lock_definition->animations_filename) : NULL;
 
     animator_init(&door->lock_animator, &door->lock_model->armature);
+    animator_set_pos(&door->lock_animator, &door->transform.position, NULL);
     armature_init(&door->lock_armatrue, &door->lock_model->armature);
 
     animator_run_clip(&door->lock_animator, animation_set_find_clip(door->lock_animation_set, "lock"), 0.0f, false);

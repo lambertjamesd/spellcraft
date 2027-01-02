@@ -10,8 +10,11 @@
 typedef uint16_t audio_id;
 
 struct audio_3d_args {
+    // the loudest the volume will get
     float max_volume;
+    // no falloff of the audio until this range
     float min_range;
+    // the distance it takes, after min_range, for the volume to drop by 1/10
     float decade_distance;
     float pitch_shift;
     int16_t priority;

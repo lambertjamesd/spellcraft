@@ -2,6 +2,7 @@ import bpy
 
 from . import armature
 from . import export_settings
+from . import animation_sound
 
 def export_animations(filename: str, arm: armature.ArmatureData | None, settings: export_settings.ExportSettings):
     if not arm:
@@ -12,6 +13,9 @@ def export_animations(filename: str, arm: armature.ArmatureData | None, settings
     bones = arm.get_filtered_bones()
     attributes_for_anim: list[armature.ArmatureAttributes] = []
     packed_animations: list[armature.PackedAnimation] = []
+
+    sounds = animation_sound.SoundTable(arm.obj)
+    triggers_for_anim: list[list[animation_sound.SoundTrigger]] = []
 
     default_pose = arm.generate_pose_data(settings)
 
@@ -40,6 +44,7 @@ def export_animations(filename: str, arm: armature.ArmatureData | None, settings
         attributes = packed_animation.determine_needed_channels(default_pose)
         attributes_for_anim.append(attributes)
         packed_animations.append(packed_animation)
+        triggers_for_anim.append(sounds.extract_triggers(anim, frame_start, packed_animation.frame_count()))
 
     if arm.obj.animation_data:
         arm.obj.animation_data.action = start_action
@@ -76,6 +81,12 @@ def export_animations(filename: str, arm: armature.ArmatureData | None, settings
             name_bytes = anim.name.encode()
             file.write(name_bytes)
             file.write(b'\0')
+
+        # the order here matches animation_set_load in src/render/animation_clip.c
+        sounds.write_sounds(file)
+
+        for triggers in triggers_for_anim:
+            animation_sound.write_triggers(file, triggers)
 
         for anim_idx, anim in enumerate(packed_animations):
             # align to 2 bytes

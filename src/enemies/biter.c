@@ -325,6 +325,7 @@ void biter_init(struct biter* biter, struct biter_definition* definition, entity
     biter->rest_timer = 0.0f;
 
     animator_init(&biter->animator, biter->renderable.mesh_render.armature.definition);
+    animator_set_pos(&biter->animator, &biter->transform.position, NULL);
 
     vector2ComplexFromAngle(fixed_time_step * 3.0f, &biter_max_rotation);
     biter_enter_idle(biter);

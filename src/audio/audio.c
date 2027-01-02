@@ -143,7 +143,9 @@ void audio_process_3d(active_sound_t* sound, int channel) {
     float mag_sqrd = vector3MagSqrd(&offset);
 
     if (mag_sqrd < 0.00001f) {
-        mixer_ch_set_vol(channel, 1.0f, 1.0f);
+        // too close to have a direction to pan or shift the pitch with
+        mixer_ch_set_vol(channel, sound->volume, sound->volume);
+        mixer_ch_set_freq(channel, sound->frequency);
         return;
     }
 
@@ -233,7 +235,7 @@ audio_id audio_play_3d(wav64_t* wav, struct Vector3* pos, struct Vector3* vel, a
     sound->position = *pos;
     sound->velocity = vel ? *vel : gZeroVec;
     sound->volume = args->max_volume;
-    sound->min_range = args->min_range * args->min_range;
+    sound->min_range = args->min_range;
     sound->falloff = DECADE_DISTANCE_REF / args->decade_distance;
     sound->frequency = args->pitch_shift * wav->wave.frequency;
 

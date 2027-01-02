@@ -62,6 +62,7 @@ void cutscene_actor_init(
     actor->animations.run = animation_set_find_clip(actor->animation_set, "run");
 
     animator_init(&actor->animator, armature ? armature->definition : NULL);
+    animator_set_pos(&actor->animator, &actor->transform.position, &actor->collider.velocity);
     actor->armature = armature;
     actor->target = gZeroVec;
     actor->animate_speed = 1.0f;

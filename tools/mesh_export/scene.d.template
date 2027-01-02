@@ -1,5 +1,7 @@
 FILENAME:  tools/mesh_export/scene.py \
     tools/mesh_export/asset/scene.py \
+    tools/mesh_export/entities/animation.py \
+    tools/mesh_export/entities/animation_sound.py \
     tools/mesh_export/entities/material_extract.py \
     tools/mesh_export/entities/particles.py \
     tools/mesh_export/entities/entities.py \

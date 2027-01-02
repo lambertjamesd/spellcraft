@@ -60,6 +60,7 @@ void burst_attack_create_spell(burst_attack_t* burst_attack, float scale) {
     burst_attack->animations = animation_cache_load(burst_attack->def->animation_file);
 
     animator_init(&burst_attack->animator, burst_attack->renderable.mesh_render.armature.definition);
+    animator_set_pos(&burst_attack->animator, &burst_attack->transform.position, NULL);
     animator_run_clip(&burst_attack->animator, animation_set_find_clip(burst_attack->animations, burst_attack->def->animation), 0.0f, false);
 
     dynamic_object_init(

@@ -163,6 +163,7 @@ void breakable_init(breakable_t* breakable, struct breakable_definition* definit
     breakable->break_animations = breakable_def->break_animations ? animation_cache_load(breakable_def->break_animations) : NULL;
     render_scene_init_add_renderable(&breakable->renderable, &breakable->transform, breakable->mesh, 0.0f);
     animator_init(&breakable->animator, NULL);
+    animator_set_pos(&breakable->animator, &breakable->transform.position, NULL);
 
     health_init(&breakable->health, entity_id, breakable_def->health);
 

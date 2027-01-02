@@ -251,6 +251,8 @@ static animation_set_t* test_animation_set_new(int bone_count, const char** name
     result->bone_count = bone_count;
     result->clip_count = clip_count;
     result->clips = malloc(sizeof(animation_clip_t) * clip_count);
+    result->sound_count = 0;
+    result->sounds = NULL;
 
     int name_length = 0;
     for (int i = 0; i < clip_count; i += 1) {
@@ -330,4 +332,43 @@ TEST(test_animation_swap_bone_count_changed) {
 
     annotation_clip_set_free(existing);
     annotation_clip_set_free(next);
+}
+
+
+static void test_animation_set_add_sound(animation_set_t* set, int clip_index, float volume) {
+    set->sound_count = 1;
+    set->sounds = calloc(1, sizeof(animation_sound_t));
+    set->sounds[0].args.max_volume = volume;
+
+    animation_clip_t* clip = &set->clips[clip_index];
+    clip->trigger_count = 1;
+    clip->triggers = malloc(sizeof(animation_trigger_t));
+    clip->triggers[0] = (animation_trigger_t){
+        .frame = 3,
+        .type = ANIMATION_TRIGGER_SOUND,
+        .sound = &set->sounds[0],
+    };
+}
+
+TEST(test_animation_swap_sounds) {
+    const char* existing_names[] = {"idle", "removed"};
+    const char* next_names[] = {"idle"};
+
+    animation_set_t* existing = test_animation_set_new(1, existing_names, 2, 1);
+    animation_set_t* next = test_animation_set_new(1, next_names, 1, 2);
+
+    // the removed clip uses a sound that is released with next
+    test_animation_set_add_sound(existing, 1, 1.0f);
+    test_animation_set_add_sound(next, 0, 2.0f);
+
+    animation_cache_swap(next, existing);
+    annotation_clip_set_free(next);
+
+    test_eqi(t, 1, existing->sound_count);
+    test_eqi(t, 1, existing->clips[0].trigger_count);
+    test_eqi(t, (int)&existing->sounds[0], (int)existing->clips[0].triggers[0].sound);
+    test_eqi(t, 2, (int)existing->sounds[0].args.max_volume);
+    test_eqi(t, 0, existing->clips[1].trigger_count);
+
+    annotation_clip_set_free(existing);
 }
